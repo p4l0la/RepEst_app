@@ -1,0 +1,256 @@
+.app-container {
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  display: flex;
+  background-color: var(--bg-app);
+}
+
+/* SIDEBAR ESTILO OSCURO ELEGANTE — ESTÁTICO (SIN SCROLL PROPIO) */
+.app-sidebar {
+  width: 280px;
+  height: 100vh;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  left: 0;
+  overflow: hidden; /* el sidebar NUNCA hace scroll */
+  background-color: var(--sidebar-bg);
+  color: var(--sidebar-text);
+  border-right: 1px solid var(--sidebar-border);
+  z-index: 1040;
+  transition: transform 0.3s ease;
+}
+
+@media (max-width: 991.98px) {
+  .app-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    height: 100vh;
+    transform: translateX(-100%);
+  }
+  .app-sidebar.sidebar-open {
+    transform: translateX(0);
+  }
+  .sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1035;
+    backdrop-filter: blur(2px);
+  }
+}
+
+.sidebar-header {
+  height: 68px;
+  border-bottom: 1px solid var(--sidebar-border);
+}
+
+.logo-box {
+  width: 38px;
+  height: 38px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-section-title {
+  color: #64748b;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.nav-link-custom {
+  display: flex;
+  align-items: center;
+  padding: 0.6rem 0.9rem;
+  color: #94a3b8;
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 10px;
+  transition: all 0.2s ease;
+}
+
+.nav-link-custom:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+}
+
+.nav-link-custom.active {
+  background: linear-gradient(135deg, #4f6ef7 0%, #3b5bdb 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(79, 110, 247, 0.35);
+}
+
+/* Acordeón AppSheet */
+.program-btn {
+  background: transparent;
+  border: none;
+  color: #cbd5e1;
+  border-radius: 8px;
+  transition: background 0.2s;
+}
+
+.program-btn:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: #ffffff;
+}
+
+.arrow-icon {
+  font-size: 0.75rem;
+  transition: transform 0.25s ease;
+}
+
+.program-btn.collapsed .arrow-icon {
+  transform: rotate(-90deg);
+}
+
+.activity-link {
+  color: #94a3b8;
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 500;
+  transition: all 0.15s ease;
+}
+
+.activity-link:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.activity-link.active-activity {
+  color: #f472b6;
+  background: rgba(244, 114, 182, 0.12);
+  font-weight: 700;
+}
+
+.activity-bullet {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #475569;
+  flex-shrink: 0;
+}
+
+.active-activity .activity-bullet {
+  background-color: #f472b6;
+  box-shadow: 0 0 6px #f472b6;
+}
+
+.profile-card {
+  background: var(--sidebar-card-bg);
+  border: 1px solid var(--sidebar-border);
+}
+
+.profile-img {
+  width: 36px;
+  height: 36px;
+  object-fit: cover;
+}
+
+.btn-icon-dark {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.btn-icon-dark:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.app-topbar {
+  height: 68px;
+  z-index: 1020;
+  flex-shrink: 0; /* topbar no se encoge */
+}
+
+/* ÁREA PRINCIPAL: ocupa todo el ancho restante y hace scroll vertical */
+.app-main {
+  flex: 1 1 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* el overflow lo gestiona content-body */
+}
+
+/* CUERPO DE CONTENIDO: único área con scroll */
+.content-body {
+  flex: 1 1 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* NAVEGACIÓN INTERIOR DEL SIDEBAR: sin scrollbar visible para mantenerlo estático y limpio */
+.sidebar-nav-body {
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.sidebar-nav-body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+
+.text-hover-primary:hover {
+  color: var(--primary-color) !important;
+}
+
+@media print {
+  html, body, .app-container, .app-main, .content-body {
+    height: auto !important;
+    min-height: auto !important;
+    overflow: visible !important;
+    display: block !important;
+    background: #ffffff !important;
+  }
+  .app-sidebar,
+  .app-topbar,
+  .btn,
+  .btn-group,
+  .toast-custom-wrapper,
+  .view-mode-toggle,
+  .filter-pills,
+  .modal,
+  .modal-backdrop,
+  .sidebar-backdrop {
+    display: none !important;
+  }
+  .app-main {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+  .content-body {
+    padding: 0 !important;
+  }
+  .card-modern {
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+    break-inside: avoid;
+  }
+  .table-responsive {
+    overflow: visible !important;
+  }
+  .table-modern th, .table-modern td {
+    padding: 6px 10px !important;
+    font-size: 0.75rem !important;
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "iremujer-estadistica-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "db:init": "npm --prefix Backend run db:init",
+    "dev": "node dev.js",
+    "test": "npm --prefix Backend test",
+    "build": "npm --prefix Frontend run build"
+  }
+}
