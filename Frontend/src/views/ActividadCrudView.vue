@@ -257,7 +257,7 @@ const handleBadgeClick = (rep) => {
     modalStore.showWarning({
       title: 'Acceso Restringido - Soporte Físico',
       message: 'Tu rol actual de Trabajador no tiene permisos para marcar este expediente como ENTREGADO en físico. Para validar el soporte, consigna la carpeta firmada ante la Dirección de Planificación.',
-      itemDetails: `Reporte ${rep.id} actualmente en estado PENDIENTE.`
+      itemDetails: `El reporte del ${rep.fecha || 'día seleccionado'} (${rep.actividadCodigo || actividadCodigo.value}) está pendiente de consignación física.`
     });
   }
 };
@@ -265,8 +265,8 @@ const handleBadgeClick = (rep) => {
 const confirmarEliminar = (id) => {
   const rep = reportesStore.reportes.find(r => r.id === id);
   const infoExtra = rep 
-    ? `${rep.id} — ${rep.actividadCodigo} (${rep.totalBeneficiarios} beneficiarios en ${rep.direccionLugar || rep.municipio})`
-    : `ID: ${id}`;
+    ? `${rep.actividadCodigo} — ${rep.fecha || 'Sin fecha'} (${rep.totalBeneficiarios} beneficiarios en ${rep.direccionLugar || rep.municipio})`
+    : 'Registro seleccionado para eliminación';
 
   modalStore.confirmDelete({
     title: '¿Eliminar Reporte Institucional?',

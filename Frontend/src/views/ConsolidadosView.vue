@@ -80,8 +80,8 @@
         </span>
       </div>
 
-      <div class="table-responsive">
-        <table class="table-modern">
+      <div ref="tableScrollRef" class="table-responsive">
+        <table class="table-modern" aria-label="Resumen consolidado por programa y actividad">
           <thead>
             <tr>
               <th style="min-width: 200px;">Programa Institucional</th>
@@ -94,7 +94,7 @@
             </tr>
           </thead>
           <tbody>
-            <template v-for="prog in programasFiltrados" :key="prog.id">
+            <template v-for="prog in programasPagina" :key="prog.id">
               <tr v-for="(act, aIdx) in prog.actividades" :key="act.id">
                 <!-- Columna Programa (Rowspan) -->
                 <td v-if="aIdx === 0" :rowspan="prog.actividades.length" class="fw-bold bg-white text-dark align-top border-end">
@@ -154,6 +154,16 @@
           </tbody>
         </table>
       </div>
+
+      <TablePagination
+        v-model:pagina-actual="paginaActual"
+        :total-paginas="totalPaginas"
+        :total-registros="totalRegistros"
+        :indice-inicio="indiceInicio"
+        :indice-fin="indiceFin"
+        etiqueta="actividades"
+        aria-label="Navegación de actividades consolidadas"
+      />
     </div>
   </div>
 </template>
@@ -164,9 +174,11 @@ import { useReportesStore } from '@/stores/reportesStore';
 import { useTerritorioStore } from '@/stores/territorioStore';
 import { useMetasStore } from '@/stores/metasStore';
 import { useExport } from '@/composables/useExport';
+import { usePagination } from '@/composables/usePagination';
 import { reportesService } from '@/services/reportesService';
 import { getAnioActual, getMesActualNombre } from '@/utils/constants';
 import ConsolidadoFilterModal from '@/components/consolidados/ConsolidadoFilterModal.vue';
+import TablePagination from '@/components/common/TablePagination.vue';
 
 const reportesStore = useReportesStore();
 const territorioStore = useTerritorioStore();
@@ -195,6 +207,48 @@ const programasFiltrados = computed(() => {
       actividades: prog.actividades.filter((a) => setSel.has(a.codigo))
     }))
     .filter((prog) => prog.actividades.length > 0);
+});
+
+const actividadesPlanas = computed(() => {
+  const lista = [];
+  for (const prog of programasFiltrados.value) {
+    for (const act of prog.actividades) {
+      lista.push({ prog, act });
+    }
+  }
+  return lista;
+});
+
+const {
+  paginaActual,
+  totalPaginas,
+  totalRegistros,
+  indiceInicio,
+  indiceFin,
+  itemsPaginados
+} = usePagination(actividadesPlanas, 10);
+
+const programasPagina = computed(() => {
+  const grupos = [];
+  for (const item of itemsPaginados.value) {
+    const ultimo = grupos[grupos.length - 1];
+    if (ultimo && ultimo.id === item.prog.id) {
+      ultimo.actividades.push(item.act);
+    } else {
+      grupos.push({
+        ...item.prog,
+        actividades: [item.act]
+      });
+    }
+  }
+  return grupos;
+});
+
+const tableScrollRef = ref(null);
+watch(paginaActual, () => {
+  if (tableScrollRef.value) {
+    tableScrollRef.value.scrollTop = 0;
+  }
 });
 
 watch(

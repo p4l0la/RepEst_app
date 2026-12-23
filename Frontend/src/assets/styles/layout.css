@@ -375,9 +375,14 @@
   }
   .table-responsive {
     overflow: visible !important;
+    max-height: none !important;
   }
   .table-modern {
     min-width: 0 !important;
+  }
+  .table-modern thead th {
+    position: static !important;
+    box-shadow: none !important;
   }
   .table-modern th, .table-modern td {
     padding: 6px 10px !important;

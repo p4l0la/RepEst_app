@@ -14,8 +14,7 @@
     >
       <div class="card card-modern p-3 h-100 d-flex flex-column justify-content-between">
         <div>
-          <div class="d-flex align-items-center justify-content-between mb-2">
-            <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-bold fs-8">{{ rep.id }}</span>
+          <div class="d-flex align-items-center justify-content-end mb-2">
             <span v-if="esAtencionCiudadano" class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2 py-1 fs-8">
               <i class="bi bi-check-circle-fill text-success me-1"></i> Digital
             </span>

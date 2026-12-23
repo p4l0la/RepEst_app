@@ -9,12 +9,6 @@
     scrollable
     @close="$emit('close')"
   >
-    <template #header-badge>
-      <span v-if="reporteParaEditar?.id" class="badge bg-secondary-subtle text-secondary fw-bold px-2 py-1 rounded-pill fs-8">
-        {{ reporteParaEditar.id }}
-      </span>
-    </template>
-
     <!-- MODO SOLO LECTURA (OBSERVAR INFORMACIÓN SIN EDITAR) -->
     <div v-if="soloLectura">
       <!-- SECCIÓN 1: DATOS GENERALES Y RESPONSABLES -->

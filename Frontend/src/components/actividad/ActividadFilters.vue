@@ -45,7 +45,7 @@
           v-model="reportesStore.busquedaTexto"
           type="text"
           class="form-control border-start-0 ps-0"
-          placeholder="Buscar por responsable, comuna o ID..."
+          placeholder="Buscar por responsable, comuna o detalle..."
         />
       </div>
     </div>

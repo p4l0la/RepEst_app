@@ -86,53 +86,66 @@
           No hay solicitudes de acceso pendientes por revisar.
         </div>
 
-        <div v-else class="table-responsive">
-          <table class="table-modern">
-            <thead>
-              <tr>
-                <th>Nombre</th>
-                <th>Cédula</th>
-                <th>Correo / Usuario</th>
-                <th>Cargo / Unidad</th>
-                <th style="min-width: 150px;">Rol a asignar</th>
-                <th class="text-end">Decisión</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="sol in solicitudesPendientes" :key="sol.id">
-                <td class="fw-bold text-dark fs-7">{{ sol.nombre }}</td>
-                <td class="fs-7">{{ sol.cedula }}</td>
-                <td class="fs-7">{{ sol.email }}</td>
-                <td class="fs-8 text-secondary">{{ sol.cargo || sol.departamento || 'Sin especificar' }}</td>
-                <td>
-                  <select v-model="rolesAsignados[sol.id]" class="form-select form-select-sm">
-                    <option value="Trabajador">Trabajador</option>
-                    <option value="Admin">Admin</option>
-                  </select>
-                </td>
-                <td class="text-end">
-                  <div class="d-inline-flex gap-1">
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-success rounded-3"
-                      title="Aceptar solicitud"
-                      @click="aprobar(sol)"
-                    >
-                      <i class="bi bi-check-lg me-1"></i> Aceptar
-                    </button>
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-outline-danger rounded-3"
-                      title="Rechazar solicitud"
-                      @click="rechazar(sol)"
-                    >
-                      <i class="bi bi-x-lg"></i>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <div v-else>
+          <div ref="solicitudesTableRef" class="table-responsive">
+            <table class="table-modern" aria-label="Solicitudes de acceso pendientes">
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Cédula</th>
+                  <th>Correo / Usuario</th>
+                  <th>Cargo / Unidad</th>
+                  <th style="min-width: 150px;">Rol a asignar</th>
+                  <th class="text-end pe-3">Decisión</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="sol in solicitudesPaginadas" :key="sol.id">
+                  <td class="fw-bold text-dark fs-7">{{ sol.nombre }}</td>
+                  <td class="fs-7">{{ sol.cedula }}</td>
+                  <td class="fs-7">{{ sol.email }}</td>
+                  <td class="fs-8 text-secondary">{{ sol.cargo || sol.departamento || 'Sin especificar' }}</td>
+                  <td>
+                    <select v-model="rolesAsignados[sol.id]" class="form-select form-select-sm">
+                      <option value="Trabajador">Trabajador</option>
+                      <option value="Admin">Admin</option>
+                    </select>
+                  </td>
+                  <td class="text-end pe-3">
+                    <div class="d-inline-flex gap-1">
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-success rounded-3"
+                        title="Aceptar solicitud"
+                        @click="aprobar(sol)"
+                      >
+                        <i class="bi bi-check-lg"></i> Aceptar
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-danger rounded-3"
+                        title="Rechazar solicitud"
+                        aria-label="Rechazar solicitud"
+                        @click="rechazar(sol)"
+                      >
+                        <i class="bi bi-x-lg"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <TablePagination
+            v-model:pagina-actual="paginaActualSolicitudes"
+            :total-paginas="totalPaginasSolicitudes"
+            :total-registros="totalSolicitudes"
+            :indice-inicio="inicioSolicitudes"
+            :indice-fin="finSolicitudes"
+            etiqueta="solicitudes"
+            aria-label="Navegación de solicitudes"
+          />
         </div>
       </div>
     </div>
@@ -152,8 +165,8 @@
         </button>
       </div>
 
-      <div class="table-responsive">
-        <table class="table-modern">
+      <div ref="usuariosTableRef" class="table-responsive">
+        <table class="table-modern" aria-label="Usuarios registrados en el sistema">
           <thead>
             <tr>
               <th>Nombre</th>
@@ -165,7 +178,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="u in usuariosAprobados" :key="u.id">
+            <tr v-for="u in usuariosPaginados" :key="u.id">
               <td class="fw-bold text-dark fs-7">{{ u.nombre }}</td>
               <td class="fs-7">{{ u.email }}</td>
               <td class="fs-7">{{ u.cedula }}</td>
@@ -195,6 +208,16 @@
           </tbody>
         </table>
       </div>
+
+      <TablePagination
+        v-model:pagina-actual="paginaActualUsuarios"
+        :total-paginas="totalPaginasUsuarios"
+        :total-registros="totalUsuarios"
+        :indice-inicio="inicioUsuarios"
+        :indice-fin="finUsuarios"
+        etiqueta="usuarios"
+        aria-label="Navegación de usuarios"
+      />
     </div>
 
     <!-- Modal para editar un usuario -->
@@ -260,11 +283,13 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import { useAuthStore } from '@/stores/authStore';
 import { useToastStore } from '@/stores/toastStore';
 import { usuariosService } from '@/services/usuariosService';
+import { usePagination } from '@/composables/usePagination';
 import BaseModal from '@/components/common/BaseModal.vue';
+import TablePagination from '@/components/common/TablePagination.vue';
 import { STORAGE_KEYS } from '@/utils/constants';
 
 const authStore = useAuthStore();
@@ -300,6 +325,35 @@ const solicitudesPendientes = computed(() => {
 
 const usuariosAprobados = computed(() => {
   return usuarios.value.filter((u) => u.estadoAprobacion !== 'PENDIENTE');
+});
+
+const {
+  paginaActual: paginaActualSolicitudes,
+  totalPaginas: totalPaginasSolicitudes,
+  totalRegistros: totalSolicitudes,
+  indiceInicio: inicioSolicitudes,
+  indiceFin: finSolicitudes,
+  itemsPaginados: solicitudesPaginadas
+} = usePagination(solicitudesPendientes, 10);
+
+const {
+  paginaActual: paginaActualUsuarios,
+  totalPaginas: totalPaginasUsuarios,
+  totalRegistros: totalUsuarios,
+  indiceInicio: inicioUsuarios,
+  indiceFin: finUsuarios,
+  itemsPaginados: usuariosPaginados
+} = usePagination(usuariosAprobados, 10);
+
+const solicitudesTableRef = ref(null);
+const usuariosTableRef = ref(null);
+
+watch(paginaActualSolicitudes, () => {
+  if (solicitudesTableRef.value) solicitudesTableRef.value.scrollTop = 0;
+});
+
+watch(paginaActualUsuarios, () => {
+  if (usuariosTableRef.value) usuariosTableRef.value.scrollTop = 0;
 });
 
 const cargarUsuarios = async () => {

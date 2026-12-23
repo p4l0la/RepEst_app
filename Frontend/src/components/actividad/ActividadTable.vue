@@ -1,10 +1,9 @@
 <template>
   <div class="card card-modern overflow-hidden">
-    <div class="table-responsive">
-      <table class="table-modern">
+    <div ref="tableScrollRef" class="table-responsive">
+      <table class="table-modern" aria-label="Reportes de la actividad">
         <thead>
           <tr>
-            <th># ID</th>
             <th>Fecha</th>
             <th>Responsable(s)</th>
             <th>Territorio (Municipio • Parroquia • Comuna)</th>
@@ -16,11 +15,6 @@
         </thead>
         <tbody v-if="reportes.length > 0">
           <tr v-for="rep in itemsPaginados" :key="rep.id">
-            <!-- # ID -->
-            <td class="fw-bold text-primary fs-7">
-              {{ rep.id }}
-            </td>
-
             <!-- Fecha -->
             <td>
               <div class="fw-semibold text-dark fs-7">{{ formatDate(rep.fecha) }}</div>
@@ -143,64 +137,25 @@
     </div>
 
     <!-- Paginador / Pasador de Páginas (> 10 registros) -->
-    <div
-      v-if="reportes.length > registrosPorPagina"
-      class="card-footer bg-white border-top p-3 d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2 d-print-none"
-    >
-      <div class="text-secondary fs-8">
-        Mostrando <span class="fw-bold text-dark">{{ indiceInicio }}-{{ indiceFin }}</span> de <span class="fw-bold text-dark">{{ totalRegistros }}</span> registros
-      </div>
-
-      <nav aria-label="Navegación de registros">
-        <ul class="pagination pagination-sm mb-0">
-          <li class="page-item" :class="{ disabled: paginaActual === 1 }">
-            <button
-              type="button"
-              class="page-link"
-              aria-label="Anterior"
-              :disabled="paginaActual === 1"
-              @click="paginaAnterior"
-            >
-              <i class="bi bi-chevron-left"></i>
-            </button>
-          </li>
-          <li
-            v-for="pag in totalPaginas"
-            :key="pag"
-            class="page-item"
-            :class="{ active: paginaActual === pag }"
-          >
-            <button
-              type="button"
-              class="page-link fw-semibold"
-              @click="irAPagina(pag)"
-            >
-              {{ pag }}
-            </button>
-          </li>
-          <li class="page-item" :class="{ disabled: paginaActual === totalPaginas }">
-            <button
-              type="button"
-              class="page-link"
-              aria-label="Siguiente"
-              :disabled="paginaActual === totalPaginas"
-              @click="paginaSiguiente"
-            >
-              <i class="bi bi-chevron-right"></i>
-            </button>
-          </li>
-        </ul>
-      </nav>
-    </div>
+    <TablePagination
+      v-model:pagina-actual="paginaActual"
+      :total-paginas="totalPaginas"
+      :total-registros="totalRegistros"
+      :indice-inicio="indiceInicio"
+      :indice-fin="indiceFin"
+      etiqueta="reportes"
+      aria-label="Navegación de reportes"
+    />
   </div>
 </template>
 
 <script setup>
-import { toRef } from 'vue';
+import { ref, toRef, watch } from 'vue';
 import { useAuthStore } from '@/stores/authStore';
 import { usePagination } from '@/composables/usePagination';
 import { formatDate } from '@/utils/formatters';
 import EmptyState from '@/components/common/EmptyState.vue';
+import TablePagination from '@/components/common/TablePagination.vue';
 
 const props = defineProps({
   reportes: {
@@ -225,16 +180,19 @@ const authStore = useAuthStore();
 const reportesRef = toRef(props, 'reportes');
 const {
   paginaActual,
-  registrosPorPagina,
   totalPaginas,
   totalRegistros,
   indiceInicio,
   indiceFin,
-  itemsPaginados,
-  irAPagina,
-  paginaAnterior,
-  paginaSiguiente
+  itemsPaginados
 } = usePagination(reportesRef, 10);
+
+const tableScrollRef = ref(null);
+watch(paginaActual, () => {
+  if (tableScrollRef.value) {
+    tableScrollRef.value.scrollTop = 0;
+  }
+});
 
 const puedeEditarReporte = (rep) => {
   if (authStore.isAdmin) return true;

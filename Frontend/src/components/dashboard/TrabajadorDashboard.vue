@@ -45,8 +45,8 @@
     </div>
 
     <!-- LISTA DESTACADA: MIS REPORTES PENDIENTES POR CONSIGNAR -->
-    <div class="card card-modern p-4 mb-4">
-      <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-2 mb-3">
+    <div class="card card-modern overflow-hidden mb-4">
+      <div class="p-3 p-sm-4 border-bottom d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-2">
         <div>
           <h5 class="fw-bold text-dark mb-1 d-flex align-items-center gap-2">
             <i class="bi bi-hourglass-top text-warning"></i>
@@ -61,22 +61,20 @@
         </span>
       </div>
 
-      <div class="table-responsive">
-        <table class="table-modern" style="min-width: 680px;">
+      <div ref="tableScrollRef" class="table-responsive">
+        <table class="table-modern" style="min-width: 680px;" aria-label="Reportes pendientes por consignar">
           <thead>
             <tr>
-              <th># ID</th>
               <th>Fecha</th>
               <th>Actividad</th>
               <th>Territorio</th>
               <th class="text-center">Beneficiarias</th>
               <th>Estado</th>
-              <th class="text-end">Acción</th>
+              <th class="text-end pe-3">Acción</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="rep in misReportesPaginados" :key="rep.id">
-              <td class="fw-bold text-primary fs-7">{{ rep.id }}</td>
               <td class="fs-7">{{ rep.fecha }}</td>
               <td>
                 <span class="badge bg-light text-dark border fw-bold fs-8">{{ rep.actividadCodigo }}</span>
@@ -88,7 +86,7 @@
                   <i class="bi bi-clock-history"></i> PENDIENTE
                 </span>
               </td>
-              <td class="text-end">
+              <td class="text-end pe-3">
                 <router-link
                   :to="`/actividad/${encodeURIComponent(rep.actividadCodigo)}`"
                   class="btn btn-sm btn-outline-primary rounded-3"
@@ -99,7 +97,7 @@
             </tr>
 
             <tr v-if="misReportesPendientes.length === 0">
-              <td colspan="7" class="text-center py-4">
+              <td colspan="6" class="text-center py-4">
                 <i class="bi bi-check-circle-fill fs-2 text-success"></i>
                 <h6 class="fw-bold text-dark mt-2">¡Excelente! Todo al día</h6>
                 <p class="text-muted fs-8 mb-0">No tienes reportes pendientes por consignar soporte físico.</p>
@@ -110,67 +108,28 @@
       </div>
 
       <!-- Paginador cuando hay más de 10 pendientes -->
-      <div
-        v-if="misReportesPendientes.length > 10"
-        class="card-footer bg-white border-top p-3 d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2"
-      >
-        <div class="text-secondary fs-8">
-          Mostrando <span class="fw-bold text-dark">{{ indiceInicio }}-{{ indiceFin }}</span> de <span class="fw-bold text-dark">{{ misReportesPendientes.length }}</span> pendientes
-        </div>
-
-        <nav aria-label="Navegación de registros">
-          <ul class="pagination pagination-sm mb-0">
-            <li class="page-item" :class="{ disabled: paginaActual === 1 }">
-              <button
-                type="button"
-                class="page-link"
-                :disabled="paginaActual === 1"
-                @click="paginaActual--"
-              >
-                <i class="bi bi-chevron-left"></i>
-              </button>
-            </li>
-            <li
-              v-for="pag in totalPaginas"
-              :key="pag"
-              class="page-item"
-              :class="{ active: paginaActual === pag }"
-            >
-              <button
-                type="button"
-                class="page-link fw-semibold"
-                @click="paginaActual = pag"
-              >
-                {{ pag }}
-              </button>
-            </li>
-            <li class="page-item" :class="{ disabled: paginaActual === totalPaginas }">
-              <button
-                type="button"
-                class="page-link"
-                :disabled="paginaActual === totalPaginas"
-                @click="paginaActual++"
-              >
-                <i class="bi bi-chevron-right"></i>
-              </button>
-            </li>
-          </ul>
-        </nav>
-      </div>
+      <TablePagination
+        v-model:pagina-actual="paginaActual"
+        :total-paginas="totalPaginas"
+        :total-registros="totalRegistros"
+        :indice-inicio="indiceInicio"
+        :indice-fin="indiceFin"
+        etiqueta="pendientes"
+        aria-label="Navegación de reportes pendientes"
+      />
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useAuthStore } from '@/stores/authStore';
 import { useReportesStore } from '@/stores/reportesStore';
+import { usePagination } from '@/composables/usePagination';
+import TablePagination from '@/components/common/TablePagination.vue';
 
 const authStore = useAuthStore();
 const reportesStore = useReportesStore();
-
-const paginaActual = ref(1);
-const registrosPorPagina = 10;
 
 const misReportes = computed(() => {
   return reportesStore.getReportesPorTrabajador(authStore.userId || authStore.userName);
@@ -188,24 +147,19 @@ const misReportesPendientes = computed(() => {
   return misReportes.value.filter(r => r.estado === 'PENDIENTE');
 });
 
-const totalPaginas = computed(() => {
-  return Math.ceil(misReportesPendientes.value.length / registrosPorPagina) || 1;
-});
+const {
+  paginaActual,
+  totalPaginas,
+  totalRegistros,
+  indiceInicio,
+  indiceFin,
+  itemsPaginados: misReportesPaginados
+} = usePagination(misReportesPendientes, 10);
 
-const indiceInicio = computed(() => {
-  if (misReportesPendientes.value.length === 0) return 0;
-  return (paginaActual.value - 1) * registrosPorPagina + 1;
-});
-
-const indiceFin = computed(() => {
-  return Math.min(paginaActual.value * registrosPorPagina, misReportesPendientes.value.length);
-});
-
-const misReportesPaginados = computed(() => {
-  if (misReportesPendientes.value.length <= registrosPorPagina) {
-    return misReportesPendientes.value;
+const tableScrollRef = ref(null);
+watch(paginaActual, () => {
+  if (tableScrollRef.value) {
+    tableScrollRef.value.scrollTop = 0;
   }
-  const inicio = (paginaActual.value - 1) * registrosPorPagina;
-  return misReportesPendientes.value.slice(inicio, inicio + registrosPorPagina);
 });
 </script>

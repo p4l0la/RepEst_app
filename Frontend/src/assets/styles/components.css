@@ -591,6 +591,45 @@
   border-color: #e2e8f0;
 }
 
+.pagination .page-item.is-ellipsis .page-link {
+  color: #64748b;
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* Pie de paginación reutilizable para tablas */
+.table-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  background-color: #ffffff;
+  border-top: 1px solid #e2e8f0;
+}
+
+.table-pagination .page-link {
+  min-width: 34px;
+  min-height: 34px;
+}
+
+@media (max-width: 575.98px) {
+  .table-pagination {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0.75rem;
+  }
+  .table-pagination nav {
+    display: flex;
+    justify-content: center;
+  }
+  .table-pagination .pagination {
+    justify-content: center;
+  }
+}
+
 /* Form Inputs & Selects con Alto Contraste Garantizado */
 .form-control,
 .form-select {
@@ -670,8 +709,13 @@
 
 /* Table Modern */
 .table-responsive {
+  position: relative;
   border-radius: inherit;
   -webkit-overflow-scrolling: touch;
+  max-height: clamp(320px, 60vh, 620px);
+  overflow-y: auto;
+  overflow-x: auto;
+  scrollbar-width: thin;
 }
 
 .table-modern {
@@ -682,6 +726,9 @@
 }
 
 .table-modern thead th {
+  position: sticky;
+  top: 0;
+  z-index: 4;
   background: #f8fafc;
   color: #64748b;
   font-weight: 700;
@@ -690,6 +737,7 @@
   letter-spacing: 0.05em;
   padding: 0.9rem 1rem;
   border-bottom: 2px solid #e2e8f0;
+  box-shadow: 0 2px 0 rgba(226, 232, 240, 0.9);
   white-space: nowrap;
 }
 
