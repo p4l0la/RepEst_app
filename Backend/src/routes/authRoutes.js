@@ -23,6 +23,15 @@ const demoSwitchSchema = z.object({
   role: z.enum(['Admin', 'Trabajador'])
 });
 
+const registerSchema = z.object({
+  cedula: z.string().trim().min(5, 'Ingresa una cédula válida.'),
+  email: z.string().trim().email('Ingresa un correo electrónico válido.'),
+  nombre: z.string().trim().min(3, 'Ingresa tu nombre completo.'),
+  cargo: z.string().trim().max(150).optional().default(''),
+  departamento: z.string().trim().max(150).optional().default(''),
+  password: z.string().min(6, 'La contraseña debe tener al menos 6 caracteres.')
+});
+
 function hashToken(token) {
   return crypto.createHash('sha256').update(token).digest('hex');
 }
@@ -86,7 +95,7 @@ router.post('/login', async (req, res, next) => {
 
     const { rows } = await query(
       `SELECT id, cedula, email, password_hash, nombre, rol, cargo, departamento,
-              avatar_url, activo, intentos_fallidos, bloqueado_hasta
+              avatar_url, activo, estado_aprobacion, intentos_fallidos, bloqueado_hasta
        FROM usuarios
        WHERE LOWER(email) = $1 OR cedula_normalizada = $2
        LIMIT 1`,
@@ -98,6 +107,22 @@ router.post('/login', async (req, res, next) => {
     }
 
     const user = rows[0];
+
+    if (user.estado_aprobacion === 'PENDIENTE') {
+      throw new AppError(
+        403,
+        ERROR_CODES.UNAUTHORIZED,
+        'Tu solicitud de acceso está pendiente de aprobación por el Administrador.'
+      );
+    }
+
+    if (user.estado_aprobacion === 'RECHAZADO') {
+      throw new AppError(
+        403,
+        ERROR_CODES.UNAUTHORIZED,
+        'Tu solicitud de acceso fue rechazada. Comunícate con la Dirección de IREMUJER.'
+      );
+    }
 
     if (!user.activo) {
       throw new AppError(403, ERROR_CODES.UNAUTHORIZED, 'Tu cuenta institucional se encuentra inactiva.');
@@ -252,6 +277,65 @@ router.post('/logout', async (req, res, next) => {
     });
 
     res.json({ success: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/register', async (req, res, next) => {
+  try {
+    const input = registerSchema.parse(req.body);
+    const cleanEmail = input.email.toLowerCase();
+    const cleanCedulaNorm = input.cedula.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+
+    const existsRes = await query(
+      `SELECT id FROM usuarios WHERE LOWER(email) = $1 OR cedula_normalizada = $2 LIMIT 1`,
+      [cleanEmail, cleanCedulaNorm]
+    );
+
+    if (existsRes.rows.length > 0) {
+      throw new AppError(
+        409,
+        'DUPLICATE_RECORD',
+        'Ya existe una cuenta o solicitud registrada con esa cédula o correo electrónico.'
+      );
+    }
+
+    const passwordHash = await bcrypt.hash(input.password, 10);
+
+    const created = await withTransaction(async (client) => {
+      const { rows } = await client.query(
+        `INSERT INTO usuarios (
+           cedula, email, password_hash, nombre, rol, cargo, departamento,
+           activo, estado_aprobacion
+         )
+         VALUES ($1, $2, $3, $4, 'Trabajador', $5, $6, FALSE, 'PENDIENTE')
+         RETURNING id, cedula, email, nombre, rol, cargo, departamento, estado_aprobacion`,
+        [
+          input.cedula.toUpperCase(),
+          cleanEmail,
+          passwordHash,
+          input.nombre,
+          input.cargo || null,
+          input.departamento || null
+        ]
+      );
+
+      await registrarAuditoria(client, {
+        entidad: 'usuarios',
+        entidadId: rows[0].id,
+        accion: 'SOLICITUD_ACCESO',
+        estadoNuevo: rows[0],
+        ipOrigen: req.ip
+      });
+
+      return rows[0];
+    });
+
+    res.status(201).json({
+      message: 'Solicitud enviada con éxito. Un administrador revisará tu acceso y te asignará un rol.',
+      solicitud: created
+    });
   } catch (err) {
     next(err);
   }

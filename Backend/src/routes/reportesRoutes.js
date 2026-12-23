@@ -233,12 +233,12 @@ async function resolveActividad(client, input) {
   let res;
   if (input.actividadId) {
     res = await client.query(
-      `SELECT id, programa_id, codigo, requiere_soporte_fisico FROM actividades WHERE id = $1 AND activo = TRUE`,
+      `SELECT id, programa_id, codigo, requiere_soporte_fisico, esquema_detalles FROM actividades WHERE id = $1 AND activo = TRUE`,
       [input.actividadId]
     );
   } else if (input.actividadCodigo) {
     res = await client.query(
-      `SELECT id, programa_id, codigo, requiere_soporte_fisico FROM actividades WHERE codigo = $1 AND activo = TRUE`,
+      `SELECT id, programa_id, codigo, requiere_soporte_fisico, esquema_detalles FROM actividades WHERE codigo = $1 AND activo = TRUE`,
       [input.actividadCodigo]
     );
   } else {
@@ -531,6 +531,14 @@ router.post('/', requireAuth, async (req, res, next) => {
 
     const creado = await withTransaction(async (client) => {
       const act = await resolveActividad(client, input);
+      if (act.esquema_detalles?.soloAdmin && req.user.rol !== ROLES.ADMIN) {
+        throw new AppError(
+          403,
+          ERROR_CODES.ACCESO_RESTRINGIDO_ADMIN,
+          'Las actividades administrativas del Programa 01 son de registro exclusivo del Administrador.'
+        );
+      }
+
       const territorio = await resolveTerritorio(client, input);
 
       let estadoFinal = ESTADOS_REPORTE.PENDIENTE;
@@ -646,6 +654,14 @@ router.put('/:id', requireAuth, async (req, res, next) => {
               programa_id: existing.programa_id,
               requiere_soporte_fisico: existing.requiere_soporte_fisico
             };
+
+      if (req.user.rol !== ROLES.ADMIN && act.esquema_detalles?.soloAdmin) {
+        throw new AppError(
+          403,
+          ERROR_CODES.ACCESO_RESTRINGIDO_ADMIN,
+          'Las actividades administrativas del Programa 01 son de edición exclusiva del Administrador.'
+        );
+      }
 
       const territorio = await resolveTerritorio(client, input);
 

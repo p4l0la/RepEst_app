@@ -37,7 +37,7 @@
       </div>
 
       <!-- Buscador de Texto Rápido -->
-      <div class="input-group" style="max-width: 320px;">
+      <div class="input-group w-100" style="max-width: 320px;">
         <span class="input-group-text bg-white border-end-0 text-muted">
           <i class="bi bi-search"></i>
         </span>

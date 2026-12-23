@@ -158,12 +158,12 @@
     </div>
 
     <template #footer>
-      <div class="d-flex align-items-center justify-content-between w-100">
+      <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center justify-content-between gap-2 w-100">
         <span class="text-muted fs-8">
           <i class="bi bi-info-circle me-1"></i>
           {{ localActividades.length === 0 ? 'Debes seleccionar al menos una actividad.' : `${localActividades.length} actividad(es) seleccionada(s).` }}
         </span>
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex flex-wrap align-items-center justify-content-end gap-2">
           <button type="button" class="btn btn-secondary-soft px-3" @click="$emit('close')">
             Cancelar
           </button>
@@ -173,7 +173,7 @@
             :disabled="localActividades.length === 0"
             @click="aplicar"
           >
-            <i class="bi bi-check2-circle me-1"></i> Aplicar Filtros
+            <i class="bi bi-check2-circle"></i> Aplicar Filtros
           </button>
         </div>
       </div>

@@ -10,7 +10,7 @@
       <!-- Header del panel -->
       <div class="position-relative z-1 d-flex align-items-center gap-3">
         <div class="brand-badge-icon shadow-sm">
-          <i class="bi bi-shield-heart fs-3"></i>
+          <i class="bi bi-heart-pulse-fill fs-3"></i>
         </div>
         <div>
           <span class="badge bg-white text-primary fw-bold text-uppercase px-3 py-2 rounded-pill shadow-sm">
@@ -58,7 +58,7 @@
 
       <!-- Footer del panel -->
       <div class="position-relative z-1 text-white-50 fs-7">
-        &copy; 2026 Instituto Regional de la Mujer - Gobernación de Lara. Todos los derechos reservados.
+        &copy; 2027 Instituto Regional de la Mujer - Gobernación de Lara. Todos los derechos reservados.
       </div>
     </div>
 
@@ -137,13 +137,24 @@
 
           <button
             type="submit"
-            class="btn btn-primary-gradient w-100 py-3 rounded-4 fs-6 shadow-sm mb-4"
+            class="btn btn-primary-gradient w-100 py-3 rounded-4 fs-6 shadow-sm mb-3"
             :disabled="authStore.loading"
           >
             <span v-if="authStore.loading" class="spinner-border spinner-border-sm me-2"></span>
             <i v-else class="bi bi-box-arrow-in-right me-2"></i>
             Iniciar Sesión
           </button>
+
+          <div class="text-center mb-4">
+            <span class="text-muted fs-7">¿No tienes cuenta?</span>
+            <button
+              type="button"
+              class="btn btn-link text-primary fw-semibold fs-7 text-decoration-none p-0 ms-1"
+              @click="abrirSolicitudAcceso"
+            >
+              Solicitar acceso al sistema
+            </button>
+          </div>
         </form>
 
         <!-- Selector rápido de rol de prueba para el revisor/usuario -->
@@ -160,7 +171,7 @@
             <div class="col-6">
               <button
                 type="button"
-                class="btn btn-outline-primary w-100 py-2 rounded-3 text-start d-flex align-items-center gap-2 role-btn"
+                class="btn btn-outline-primary w-100 py-2 rounded-3 text-start justify-content-start d-flex align-items-center gap-2 role-btn"
                 @click="quickLogin('Admin')"
               >
                 <span class="role-icon-pill bg-primary text-white">
@@ -176,7 +187,7 @@
             <div class="col-6">
               <button
                 type="button"
-                class="btn btn-outline-secondary w-100 py-2 rounded-3 text-start d-flex align-items-center gap-2 role-btn"
+                class="btn btn-outline-secondary w-100 py-2 rounded-3 text-start justify-content-start d-flex align-items-center gap-2 role-btn"
                 @click="quickLogin('Trabajador')"
               >
                 <span class="role-icon-pill bg-secondary text-white">
@@ -193,6 +204,56 @@
 
       </div>
     </div>
+
+    <!-- Modal para solicitar acceso (nuevo usuario) -->
+    <BaseModal
+      v-if="modalRegistroAbierto"
+      title="Solicitar Acceso al Sistema"
+      subtitle="Completa tus datos. El Administrador revisará tu solicitud y te asignará un rol."
+      icon="bi-person-plus-fill"
+      badge-text="Nuevo Usuario"
+      badge-variant="primary"
+      @close="modalRegistroAbierto = false"
+    >
+      <form class="d-flex flex-column gap-3" @submit.prevent="enviarSolicitud">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label text-secondary fw-semibold fs-7 mb-1">Nombre completo <span class="text-danger">*</span></label>
+            <input v-model="registroForm.nombre" type="text" class="form-control" placeholder="Ej: Lcda. Ana Pérez" required />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label text-secondary fw-semibold fs-7 mb-1">Cédula <span class="text-danger">*</span></label>
+            <input v-model="registroForm.cedula" type="text" class="form-control" placeholder="Ej: V-12345678" required />
+          </div>
+          <div class="col-12">
+            <label class="form-label text-secondary fw-semibold fs-7 mb-1">Correo institucional <span class="text-danger">*</span></label>
+            <input v-model="registroForm.email" type="email" class="form-control" placeholder="nombre@iremujer.gob.ve" required />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label text-secondary fw-semibold fs-7 mb-1">Cargo</label>
+            <input v-model="registroForm.cargo" type="text" class="form-control" placeholder="Opcional" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label text-secondary fw-semibold fs-7 mb-1">Unidad / Departamento</label>
+            <input v-model="registroForm.departamento" type="text" class="form-control" placeholder="Opcional" />
+          </div>
+          <div class="col-12">
+            <label class="form-label text-secondary fw-semibold fs-7 mb-1">Contraseña deseada <span class="text-danger">*</span></label>
+            <input v-model="registroForm.password" type="password" class="form-control" placeholder="Mínimo 6 caracteres" minlength="6" required />
+          </div>
+        </div>
+      </form>
+
+      <template #footer>
+        <div class="d-flex flex-wrap justify-content-end gap-2 w-100">
+          <button type="button" class="btn btn-secondary-soft px-3" @click="modalRegistroAbierto = false">Cancelar</button>
+          <button type="button" class="btn btn-primary-gradient px-4" :disabled="enviandoSolicitud" @click="enviarSolicitud">
+            <span v-if="enviandoSolicitud" class="spinner-border spinner-border-sm"></span>
+            <i v-else class="bi bi-send-fill"></i> Enviar Solicitud
+          </button>
+        </div>
+      </template>
+    </BaseModal>
   </div>
 </template>
 
@@ -201,6 +262,8 @@ import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/authStore';
 import { useToastStore } from '@/stores/toastStore';
+import { authService } from '@/services/authService';
+import BaseModal from '@/components/common/BaseModal.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -208,6 +271,35 @@ const authStore = useAuthStore();
 const toastStore = useToastStore();
 
 const demoModeEnabled = import.meta.env.VITE_DEMO_MODE !== 'false';
+
+const modalRegistroAbierto = ref(false);
+const enviandoSolicitud = ref(false);
+const registroForm = ref({
+  nombre: '',
+  cedula: '',
+  email: '',
+  cargo: '',
+  departamento: '',
+  password: ''
+});
+
+const abrirSolicitudAcceso = () => {
+  registroForm.value = { nombre: '', cedula: '', email: '', cargo: '', departamento: '', password: '' };
+  modalRegistroAbierto.value = true;
+};
+
+const enviarSolicitud = async () => {
+  enviandoSolicitud.value = true;
+  try {
+    const res = await authService.register(registroForm.value);
+    toastStore.success('Solicitud Enviada', res.message || 'Espera la aprobación del Administrador.');
+    modalRegistroAbierto.value = false;
+  } catch (err) {
+    toastStore.error('No se pudo enviar', err.message || 'Verifica los datos ingresados.');
+  } finally {
+    enviandoSolicitud.value = false;
+  }
+};
 
 const identifier = ref('admin@iremujer.gob.ve');
 const password = ref('123456');

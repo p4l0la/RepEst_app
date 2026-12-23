@@ -20,6 +20,8 @@ CREATE TABLE IF NOT EXISTS usuarios (
     departamento        VARCHAR(150),
     avatar_url          TEXT,
     activo              BOOLEAN NOT NULL DEFAULT TRUE,
+    estado_aprobacion   VARCHAR(20) NOT NULL DEFAULT 'APROBADO'
+                        CHECK (estado_aprobacion IN ('PENDIENTE', 'APROBADO', 'RECHAZADO')),
     intentos_fallidos   SMALLINT NOT NULL DEFAULT 0,
     bloqueado_hasta     TIMESTAMPTZ,
     ultimo_acceso       TIMESTAMPTZ,
@@ -28,6 +30,11 @@ CREATE TABLE IF NOT EXISTS usuarios (
     CONSTRAINT uq_usuarios_email UNIQUE (email),
     CONSTRAINT uq_usuarios_cedula_norm UNIQUE (cedula_normalizada)
 );
+
+-- Migración idempotente para bases de datos existentes
+ALTER TABLE usuarios
+  ADD COLUMN IF NOT EXISTS estado_aprobacion VARCHAR(20) NOT NULL DEFAULT 'APROBADO'
+  CHECK (estado_aprobacion IN ('PENDIENTE', 'APROBADO', 'RECHAZADO'));
 
 CREATE TABLE IF NOT EXISTS sesiones_refresh (
     id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),

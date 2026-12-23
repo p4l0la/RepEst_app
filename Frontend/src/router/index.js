@@ -8,6 +8,7 @@ const DashboardView = () => import('../views/DashboardView.vue');
 const ActividadCrudView = () => import('../views/ActividadCrudView.vue');
 const ConsolidadosView = () => import('../views/ConsolidadosView.vue');
 const ConfiguracionView = () => import('../views/ConfiguracionView.vue');
+const ConfiguracionUsuariosView = () => import('../views/ConfiguracionUsuariosView.vue');
 
 const routes = [
   {
@@ -49,9 +50,23 @@ const routes = [
       {
         path: 'configuracion',
         name: 'Configuracion',
+        redirect: { name: 'ConfiguracionProgramadoMensual' }
+      },
+      {
+        path: 'configuracion/programado-mensual',
+        name: 'ConfiguracionProgramadoMensual',
         component: ConfiguracionView,
         meta: {
-          title: 'Configuración de Metas',
+          title: 'Programado Mensual',
+          requiresAdmin: true
+        }
+      },
+      {
+        path: 'configuracion/usuarios',
+        name: 'ConfiguracionUsuarios',
+        component: ConfiguracionUsuariosView,
+        meta: {
+          title: 'Configuración de Usuarios',
           requiresAdmin: true
         }
       }

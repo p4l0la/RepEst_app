@@ -93,11 +93,12 @@
 
             <!-- Acciones -->
             <td class="text-end pe-3 d-print-none">
-              <div class="btn-group">
+              <div class="d-inline-flex align-items-center gap-1">
                 <button
                   type="button"
-                  class="btn btn-sm btn-light border rounded-3 me-1 text-primary"
+                  class="btn btn-sm btn-light border rounded-3 text-primary"
                   title="Ver Información del Reporte"
+                  aria-label="Ver Información del Reporte"
                   @click="$emit('ver', rep)"
                 >
                   <i class="bi bi-eye"></i>
@@ -105,8 +106,9 @@
                 <button
                   v-if="puedeEditarReporte(rep)"
                   type="button"
-                  class="btn btn-sm btn-light border rounded-3 me-1 text-secondary"
+                  class="btn btn-sm btn-light border rounded-3 text-secondary"
                   title="Editar Reporte"
+                  aria-label="Editar Reporte"
                   @click="$emit('editar', rep)"
                 >
                   <i class="bi bi-pencil"></i>
@@ -116,6 +118,7 @@
                   type="button"
                   class="btn btn-sm btn-light border text-danger rounded-3"
                   title="Eliminar Reporte"
+                  aria-label="Eliminar Reporte"
                   @click="$emit('eliminar', rep.id)"
                 >
                   <i class="bi bi-trash"></i>
@@ -207,6 +210,10 @@ const props = defineProps({
   esAtencionCiudadano: {
     type: Boolean,
     default: false
+  },
+  esSoloAdmin: {
+    type: Boolean,
+    default: false
   }
 });
 
@@ -231,6 +238,7 @@ const {
 
 const puedeEditarReporte = (rep) => {
   if (authStore.isAdmin) return true;
+  if (props.esSoloAdmin) return false;
   const esPropio =
     rep.creadoPorId === authStore.userId ||
     (rep.responsablesDetalle && rep.responsablesDetalle.some((d) => d.usuarioId === authStore.userId)) ||

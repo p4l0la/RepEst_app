@@ -12,7 +12,7 @@
         </div>
         <div class="text-end text-muted fs-8">
           <div>Fecha de Emisión: {{ new Date().toLocaleDateString('es-ES') }}</div>
-          <div>Corte Oficial 2026</div>
+          <div>Corte Oficial {{ reportesStore.filtroAnio || 2027 }}</div>
         </div>
       </div>
       <div class="mt-2 pt-2 border-top">
@@ -36,7 +36,8 @@
     <ActividadHeader
       :actividad="actividadActual"
       :programa="currentPrograma"
-      :es-atencion-ciudadano="esAtencionCiudadano"
+      :es-atencion-ciudadano="esSinSoporteFisico"
+      :es-solo-admin="esSoloAdmin"
       @crear="abrirModalCrear"
       @exportar-pdf="abrirModalExportar"
     />
@@ -45,19 +46,20 @@
     <ActividadKpis
       :kpis="kpis"
       :actividad="actividadActual"
-      :es-atencion-ciudadano="esAtencionCiudadano"
+      :es-atencion-ciudadano="esSinSoporteFisico"
     />
 
     <!-- Barra de Filtros en Píldora y Cascada -->
     <ActividadFilters
       :kpis="kpis"
-      :es-atencion-ciudadano="esAtencionCiudadano"
+      :es-atencion-ciudadano="esSinSoporteFisico"
     />
 
     <!-- Vista de Tabla Institucional Única (Paginada a 10 registros en pantalla) -->
     <ActividadTable
       :reportes="reportesParaTabla"
-      :es-atencion-ciudadano="esAtencionCiudadano"
+      :es-atencion-ciudadano="esSinSoporteFisico"
+      :es-solo-admin="esSoloAdmin"
       @ver="abrirModalVer"
       @editar="abrirModalEditar"
       @eliminar="confirmarEliminar"
@@ -105,7 +107,7 @@
       :actividad-codigo="actividadCodigo"
       :actividad-nombre="actividadActual?.nombre || ''"
       :reportes-base="reportesStore.getReportesPorActividad(actividadCodigo)"
-      :es-atencion-ciudadano="esAtencionCiudadano"
+      :es-atencion-ciudadano="esSinSoporteFisico"
       @close="modalExportarAbierto = false"
       @exportar-pdf="onEjecutarExportarPdf"
     />
@@ -135,7 +137,7 @@ const reportesStore = useReportesStore();
 const toastStore = useToastStore();
 
 const actividadCodigo = computed(() => {
-  return decodeURIComponent(route.params.codigo || '01-ATENCIÓN AL CIUDADANO');
+  return decodeURIComponent(route.params.codigo || '010007');
 });
 
 const actividadActual = computed(() => {
@@ -147,7 +149,18 @@ const currentPrograma = computed(() => {
 });
 
 const esAtencionCiudadano = computed(() => {
-  return actividadCodigo.value.includes('ATENCIÓN AL CIUDADANO') || actividadActual.value?.requiereSoporteFisico === false;
+  return (
+    actividadCodigo.value === '010007' ||
+    actividadCodigo.value.includes('ATENCIÓN AL CIUDADANO')
+  );
+});
+
+const esSoloAdmin = computed(() => {
+  return Boolean(actividadActual.value?.esquemaDetalles?.soloAdmin);
+});
+
+const esSinSoporteFisico = computed(() => {
+  return esAtencionCiudadano.value || actividadActual.value?.requiereSoporteFisico === false;
 });
 
 const reportesFiltrados = computed(() => {
@@ -171,6 +184,13 @@ const reportesParaTabla = computed(() => {
 });
 
 const abrirModalCrear = () => {
+  if (esSoloAdmin.value && !authStore.isAdmin) {
+    modalStore.showWarning({
+      title: 'Registro Exclusivo de Administrador',
+      message: 'Esta actividad administrativa del Programa 01 es registrada únicamente por el perfil Administrador.'
+    });
+    return;
+  }
   reporteEnEdicion.value = null;
   esModoLectura.value = false;
   modalAbierto.value = true;
@@ -221,10 +241,12 @@ const onEjecutarExportarPdf = ({ reportesFiltrados, filtros }) => {
 const modalStore = useNotificationModalStore();
 
 const handleBadgeClick = (rep) => {
-  if (esAtencionCiudadano.value) {
+  if (esSinSoporteFisico.value) {
     modalStore.showWarning({
       title: 'Actividad sin Soporte Físico',
-      message: 'Atención al Ciudadano opera bajo registro digital continuo; no requiere la consignación de carpetas físicas en oficina.'
+      message: esSoloAdmin.value
+        ? 'Esta actividad administrativa opera como registro directo del Administrador; no requiere soporte físico.'
+        : 'Atención al Ciudadano opera bajo registro digital continuo; no requiere la consignación de carpetas físicas en oficina.'
     });
     return;
   }

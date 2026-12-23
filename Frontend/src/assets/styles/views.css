@@ -1,6 +1,48 @@
-/* Pastel Header for Activities and Consolidados */
+/* Encabezados de página reutilizables */
 .pastel-header {
   background: var(--pastel-header-gradient);
+}
+
+.page-header {
+  position: relative;
+  overflow: hidden;
+  border-color: var(--border-color) !important;
+  box-shadow: var(--shadow-sm);
+}
+
+.page-header h2 {
+  font-size: clamp(1.35rem, 2.3vw, 1.75rem);
+}
+
+.page-header p {
+  max-width: 70ch;
+}
+
+.page-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.page-header-actions .btn {
+  white-space: nowrap;
+}
+
+@media (max-width: 575.98px) {
+  .page-header {
+    padding: 1rem !important;
+    border-radius: 14px !important;
+  }
+  .page-header-actions {
+    width: 100%;
+  }
+  .page-header-actions > .btn,
+  .page-header-actions > a.btn,
+  .page-header-actions > button {
+    flex: 1 1 auto;
+  }
 }
 
 /* Welcome Card (Dashboard) */
@@ -11,11 +53,13 @@
 
 .kpi-banner-vibrant {
   background: linear-gradient(135deg, #4f6ef7 0%, #3b5bdb 100%);
+  box-shadow: 0 12px 24px rgba(59, 91, 219, 0.22);
 }
 
 .vibrant-icon-badge {
   width: 44px;
   height: 44px;
+  flex-shrink: 0;
   background: rgba(255, 255, 255, 0.2);
   backdrop-filter: blur(8px);
   border-radius: 12px;
@@ -26,9 +70,17 @@
 }
 
 /* Login Split-Screen Views */
+.login-page {
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--bg-app);
+}
+
 .login-left-panel {
   background: linear-gradient(135deg, #4f6ef7 0%, #3b5bdb 100%);
-  min-height: 100vh;
+  min-height: 100%;
 }
 
 .bg-light-panel {
@@ -36,12 +88,54 @@
 }
 
 .login-form-container {
+  width: 100%;
   max-width: 440px;
+}
+
+.login-page .input-group {
+  background-color: #ffffff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.login-page .input-group:focus-within {
+  border-color: #4f6ef7 !important;
+  box-shadow: 0 0 0 3px rgba(79, 110, 247, 0.15);
+}
+
+.login-page .input-group .form-control:focus {
+  box-shadow: none;
+}
+
+.login-page .input-group-text.btn,
+.login-page button.input-group-text {
+  cursor: pointer;
+}
+
+/* Evita recortar el formulario cuando la ventana es baja: centrado seguro con márgenes automáticos */
+.login-page > .bg-light-panel {
+  justify-content: flex-start !important;
+  min-height: 100%;
+}
+
+.login-page .login-form-container {
+  margin-top: auto !important;
+  margin-bottom: auto !important;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  display: inline-block;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background-color: #34d399;
+  box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.22);
 }
 
 .brand-badge-icon {
   width: 48px;
   height: 48px;
+  flex-shrink: 0;
   background: rgba(255, 255, 255, 0.2);
   backdrop-filter: blur(8px);
   border-radius: 12px;
@@ -55,6 +149,12 @@
   background: rgba(255, 255, 255, 0.12);
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.15);
+  transition: transform 0.22s ease, background-color 0.22s ease;
+}
+
+.info-metric-card:hover {
+  transform: translateY(-3px);
+  background: rgba(255, 255, 255, 0.17);
 }
 
 .shape-circle {
@@ -62,6 +162,7 @@
   border-radius: 50%;
   background: radial-gradient(circle, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 70%);
   pointer-events: none;
+  animation: floatSoft 16s ease-in-out infinite alternate;
 }
 
 .shape-1 {
@@ -76,6 +177,8 @@
   height: 320px;
   bottom: 40px;
   left: -80px;
+  animation-duration: 20s;
+  animation-direction: alternate-reverse;
 }
 
 .shape-3 {
@@ -83,11 +186,13 @@
   height: 200px;
   top: 45%;
   right: 15%;
+  animation-duration: 13s;
 }
 
 .role-icon-pill {
   width: 30px;
   height: 30px;
+  flex-shrink: 0;
   border-radius: 8px;
   display: flex;
   align-items: center;
@@ -96,8 +201,18 @@
 }
 
 .role-btn {
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 .role-btn:hover {
   transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+}
+.role-btn:active {
+  transform: translateY(0);
+}
+
+@media (max-width: 991.98px) {
+  .login-page > .bg-light-panel {
+    padding: clamp(1.1rem, 5vw, 2.75rem) !important;
+  }
 }

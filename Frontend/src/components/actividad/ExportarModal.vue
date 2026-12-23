@@ -121,7 +121,7 @@
 
       <!-- RESUMEN PREVIO DE REGISTROS FILTRADOS -->
       <div
-        class="p-3 rounded-3 mb-2 d-flex align-items-center justify-content-between border"
+        class="p-3 rounded-3 mb-2 d-flex flex-wrap align-items-center justify-content-between gap-2 border"
         :class="reportesFiltradosExport.length > 0 ? 'bg-primary-subtle border-primary-subtle text-primary' : 'bg-warning-subtle border-warning-subtle text-dark'"
       >
         <div class="d-flex align-items-center gap-2">
@@ -147,10 +147,10 @@
           Cancelar
         </button>
 
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex flex-wrap align-items-center justify-content-end gap-2">
           <button
             type="button"
-            class="btn btn-success-gradient d-flex align-items-center gap-2 px-3 py-2 rounded-3 fs-7"
+            class="btn btn-success-gradient px-3 py-2 rounded-3 fs-7"
             :disabled="reportesFiltradosExport.length === 0"
             @click="ejecutarExportarExcel"
           >
@@ -160,7 +160,7 @@
 
           <button
             type="button"
-            class="btn btn-danger-gradient d-flex align-items-center gap-2 px-3 py-2 rounded-3 fs-7"
+            class="btn btn-danger-gradient px-3 py-2 rounded-3 fs-7"
             :disabled="reportesFiltradosExport.length === 0"
             @click="ejecutarExportarPdf"
           >

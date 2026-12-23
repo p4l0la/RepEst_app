@@ -1,7 +1,7 @@
 <template>
   <div
     v-if="modalStore.isOpen"
-    class="modal fade show d-block"
+    class="modal fade show d-block notification-modal"
     tabindex="-1"
     style="background-color: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); z-index: 1100;"
     role="dialog"
@@ -15,7 +15,7 @@
         <!-- ============================================== -->
         <template v-if="modalStore.type === 'delete'">
           <div class="modal-header border-0 p-4 pb-2" style="background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);">
-            <div class="d-flex align-items-center gap-3">
+            <div class="d-flex align-items-start gap-3 min-w-0">
               <div class="notification-modal-icon-badge bg-white text-danger shadow-sm border border-danger-subtle">
                 <i class="bi bi-trash3-fill fs-3"></i>
               </div>
@@ -47,7 +47,7 @@
               </div>
             </div>
 
-            <div class="d-flex align-items-center justify-content-end gap-2 pt-2">
+            <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 pt-2">
               <button
                 type="button"
                 class="btn btn-secondary-soft px-3"
@@ -72,7 +72,7 @@
         <!-- ============================================== -->
         <template v-else-if="modalStore.type === 'warning'">
           <div class="modal-header border-0 p-4 pb-2" style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);">
-            <div class="d-flex align-items-center gap-3">
+            <div class="d-flex align-items-start gap-3 min-w-0">
               <div class="notification-modal-icon-badge bg-white text-warning shadow-sm border border-warning-subtle">
                 <i class="bi bi-exclamation-triangle-fill fs-3"></i>
               </div>
@@ -104,7 +104,7 @@
               </div>
             </div>
 
-            <div class="d-flex align-items-center justify-content-end gap-2 pt-2">
+            <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 pt-2">
               <button
                 v-if="modalStore.showCancel"
                 type="button"
@@ -130,7 +130,7 @@
         <!-- ============================================== -->
         <template v-else>
           <div class="modal-header border-0 p-4 pb-2" style="background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);">
-            <div class="d-flex align-items-center gap-3">
+            <div class="d-flex align-items-start gap-3 min-w-0">
               <div class="notification-modal-icon-badge bg-white text-success shadow-sm border border-success-subtle">
                 <i class="bi bi-check-circle-fill fs-3"></i>
               </div>
@@ -162,7 +162,7 @@
               </div>
             </div>
 
-            <div class="d-flex align-items-center justify-content-end gap-2 pt-2">
+            <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 pt-2">
               <button
                 type="button"
                 class="btn btn-success-gradient px-4"
@@ -195,6 +195,27 @@ const modalStore = useNotificationModalStore();
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+.notification-modal .modal-header {
+  gap: 0.75rem;
+}
+
+.notification-modal .modal-header .btn-close {
+  flex-shrink: 0;
+}
+
+@media (max-width: 575.98px) {
+  .notification-modal .modal-header,
+  .notification-modal .modal-body {
+    padding: 1rem !important;
+  }
+  .notification-modal .modal-body {
+    padding-top: 0.75rem !important;
+  }
+  .notification-modal .modal-header .btn {
+    flex: 1 1 auto;
+  }
 }
 
 .animate-pop {

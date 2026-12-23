@@ -1,7 +1,7 @@
 <template>
   <div class="dashboard-view">
     <!-- BIENVENIDA Y ACCIONES RÁPIDAS -->
-    <div class="welcome-card card-modern p-4 mb-4 border-0 position-relative overflow-hidden">
+    <div class="welcome-card page-header card-modern p-4 mb-4 border-0 position-relative overflow-hidden">
       <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 position-relative z-1">
         <div>
           <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-white shadow-sm mb-2">
@@ -22,9 +22,9 @@
         </div>
 
         <!-- Botones de Acción Rápida -->
-        <div class="d-flex align-items-center gap-2">
+        <div class="page-header-actions">
           <router-link
-            to="/actividad/01-ATENCI%C3%93N%20AL%20CIUDADANO"
+            to="/actividad/010007"
             class="btn btn-primary-gradient px-3 py-2 rounded-4 fs-7"
           >
             <i class="bi bi-plus-circle-fill me-1"></i> Nuevo Reporte

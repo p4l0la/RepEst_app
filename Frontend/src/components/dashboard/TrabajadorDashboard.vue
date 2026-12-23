@@ -46,7 +46,7 @@
 
     <!-- LISTA DESTACADA: MIS REPORTES PENDIENTES POR CONSIGNAR -->
     <div class="card card-modern p-4 mb-4">
-      <div class="d-flex align-items-center justify-content-between mb-3">
+      <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-2 mb-3">
         <div>
           <h5 class="fw-bold text-dark mb-1 d-flex align-items-center gap-2">
             <i class="bi bi-hourglass-top text-warning"></i>
@@ -62,7 +62,7 @@
       </div>
 
       <div class="table-responsive">
-        <table class="table-modern">
+        <table class="table-modern" style="min-width: 680px;">
           <thead>
             <tr>
               <th># ID</th>

@@ -7,7 +7,7 @@
     <div class="sidebar-header p-3 d-flex align-items-center justify-content-between">
       <router-link to="/dashboard" class="d-flex align-items-center gap-2 text-decoration-none text-white">
         <div class="logo-box">
-          <i class="bi bi-shield-heart fs-4 text-pink"></i>
+          <i class="bi bi-heart-pulse-fill fs-4 text-pink"></i>
         </div>
         <div>
           <div class="fw-bold tracking-wide lh-1 text-white fs-6">IREMUJER</div>
@@ -17,6 +17,7 @@
 
       <button
         class="btn btn-sm btn-link text-white-50 d-lg-none p-0"
+        aria-label="Cerrar menú de navegación"
         @click="$emit('close-mobile')"
       >
         <i class="bi bi-x-lg fs-5"></i>
@@ -71,8 +72,10 @@
           <!-- Cabecera del Programa -->
           <button
             class="program-btn w-100 d-flex align-items-center justify-content-between px-3 py-2 text-start"
-            :class="{ 'collapsed': !openProgramas.includes(prog.id) }"
+            :class="{ 'collapsed': !isProgramaOpen(prog.id) }"
             type="button"
+            :aria-expanded="isProgramaOpen(prog.id)"
+            :aria-controls="`programa-panel-${prog.id}`"
             @click="togglePrograma(prog.id)"
           >
             <div class="d-flex align-items-center gap-2 text-truncate">
@@ -87,54 +90,100 @@
             </div>
           </button>
 
-          <!-- Lista de Actividades -->
+          <!-- Lista de Actividades con animación suave -->
           <div
-            v-show="openProgramas.includes(prog.id)"
-            class="ps-3 pe-1 py-1"
+            :id="`programa-panel-${prog.id}`"
+            class="sidebar-collapse"
+            :class="{ 'is-open': isProgramaOpen(prog.id) }"
+            :aria-hidden="!isProgramaOpen(prog.id)"
           >
-            <router-link
-              v-for="act in prog.actividades"
-              :key="act.id"
-              :to="`/actividad/${encodeURIComponent(act.codigo)}`"
-              class="activity-link d-flex align-items-center justify-content-between py-1 px-2 rounded-2 my-1"
-              :class="{ 'active-activity': currentActividadCodigo === act.codigo }"
-              @click="$emit('close-mobile')"
-            >
-              <div class="d-flex align-items-center gap-2 text-truncate pe-1">
-                <span class="activity-bullet"></span>
-                <span class="text-truncate fs-7" :title="act.descripcionResumida || act.nombre">{{ act.tituloSidebar || act.codigo }}</span>
+            <div class="sidebar-collapse-inner">
+              <div class="ps-3 pe-1 py-1">
+                <router-link
+                  v-for="act in prog.actividades"
+                  :key="act.id"
+                  :to="`/actividad/${encodeURIComponent(act.codigo)}`"
+                  class="activity-link d-flex align-items-center justify-content-between py-1 px-2 rounded-2 my-1"
+                  :class="{ 'active-activity': currentActividadCodigo === act.codigo }"
+                  :tabindex="isProgramaOpen(prog.id) ? 0 : -1"
+                  @click="$emit('close-mobile')"
+                >
+                  <div class="d-flex align-items-center gap-2 text-truncate pe-1">
+                    <span class="activity-bullet"></span>
+                    <span class="text-truncate fs-7" :title="act.descripcionResumida || act.nombre">{{ act.tituloSidebar || act.codigo }}</span>
+                  </div>
+                  <span
+                    v-if="getCountForActivity(act.codigo) > 0"
+                    class="badge rounded-pill bg-pink-pill"
+                  >
+                    {{ getCountForActivity(act.codigo) }}
+                  </span>
+                </router-link>
               </div>
-              <span
-                v-if="getCountForActivity(act.codigo) > 0"
-                class="badge rounded-pill bg-pink-pill"
-              >
-                {{ getCountForActivity(act.codigo) }}
-              </span>
-            </router-link>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- SECCIÓN: SISTEMA / CONFIGURACIÓN -->
-      <div class="nav-section-title px-3 mb-1 mt-3">SISTEMA</div>
-      <ul class="nav nav-pills flex-column mb-2 gap-1">
-        <li class="nav-item">
-          <router-link
-            to="/configuracion"
-            class="nav-link-custom d-flex align-items-center justify-content-between"
-            :class="{ 'active': route.path === '/configuracion' }"
-            @click="$emit('close-mobile')"
-          >
-            <div class="d-flex align-items-center">
-              <i class="bi bi-gear-fill me-2"></i>
-              <span>Configuración</span>
-            </div>
+      <!-- SECCIÓN: CONFIGURACIÓN -->
+      <div class="program-group mb-2 mt-3">
+        <button
+          class="program-btn w-100 d-flex align-items-center justify-content-between px-3 py-2 text-start"
+          :class="{ 'collapsed': !configOpen }"
+          type="button"
+          :aria-expanded="configOpen"
+          aria-controls="configuracion-panel"
+          @click="toggleConfig"
+        >
+          <div class="d-flex align-items-center gap-2 text-truncate">
+            <i class="bi bi-gear-fill"></i>
+            <span class="fw-bold text-uppercase fs-8" style="letter-spacing: 0.08em;">Configuración</span>
+          </div>
+          <div class="d-flex align-items-center gap-1">
             <span v-if="!authStore.isAdmin" class="badge bg-dark text-muted border border-secondary border-opacity-50 fs-8" title="Exclusivo Admin">
               <i class="bi bi-lock-fill"></i>
             </span>
-          </router-link>
-        </li>
-      </ul>
+            <i class="bi bi-chevron-down arrow-icon"></i>
+          </div>
+        </button>
+
+        <div
+          id="configuracion-panel"
+          class="sidebar-collapse"
+          :class="{ 'is-open': configOpen }"
+          :aria-hidden="!configOpen"
+        >
+          <div class="sidebar-collapse-inner">
+            <div class="ps-3 pe-1 py-1">
+              <router-link
+                to="/configuracion/programado-mensual"
+                class="activity-link d-flex align-items-center justify-content-between py-1 px-2 rounded-2 my-1"
+                :class="{ 'active-activity': isConfigRoute('ConfiguracionProgramadoMensual') }"
+                :tabindex="configOpen ? 0 : -1"
+                @click="$emit('close-mobile')"
+              >
+                <div class="d-flex align-items-center gap-2 text-truncate pe-1">
+                  <span class="activity-bullet"></span>
+                  <span class="text-truncate fs-7">Programado Mensual</span>
+                </div>
+              </router-link>
+
+              <router-link
+                to="/configuracion/usuarios"
+                class="activity-link d-flex align-items-center justify-content-between py-1 px-2 rounded-2 my-1"
+                :class="{ 'active-activity': isConfigRoute('ConfiguracionUsuarios') }"
+                :tabindex="configOpen ? 0 : -1"
+                @click="$emit('close-mobile')"
+              >
+                <div class="d-flex align-items-center gap-2 text-truncate pe-1">
+                  <span class="activity-bullet"></span>
+                  <span class="text-truncate fs-7">Configuración de Usuarios</span>
+                </div>
+              </router-link>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- TARJETA DE PERFIL INFERIOR -->
@@ -208,7 +257,22 @@ const territorioStore = useTerritorioStore();
 const reportesStore = useReportesStore();
 const toastStore = useToastStore();
 
-const openProgramas = ref(['prog-01']);
+const isConfigPath = (path) => path.startsWith('/configuracion');
+const openProgramaId = ref(isConfigPath(route.path) ? null : 'prog-01');
+const configOpen = ref(isConfigPath(route.path));
+
+watch(
+  () => route.path,
+  (newPath) => {
+    if (isConfigPath(newPath)) {
+      configOpen.value = true;
+      openProgramaId.value = null;
+    }
+  }
+);
+
+const isConfigRoute = (routeName) => route.name === routeName;
+const isProgramaOpen = (id) => openProgramaId.value === id;
 
 const currentActividadCodigo = computed(() => {
   if (route.name === 'ActividadCrud' && route.params.codigo) {
@@ -222,17 +286,28 @@ watch(currentActividadCodigo, (newCod) => {
   if (newCod) {
     const prog = territorioStore.programas.find(p => p.actividades.some(a => a.codigo === newCod));
     if (prog) {
-      openProgramas.value = [prog.id];
+      openProgramaId.value = prog.id;
+      configOpen.value = false;
     }
   }
 }, { immediate: true });
 
-// Al hacer clic en un programa: si ya está abierto se cierra, y si se abre, cierra todos los demás
+// Un solo desplegable abierto a la vez: al abrir un programa se cierra Configuración y viceversa
 const togglePrograma = (id) => {
-  if (openProgramas.value.includes(id)) {
-    openProgramas.value = [];
+  if (openProgramaId.value === id) {
+    openProgramaId.value = null;
   } else {
-    openProgramas.value = [id];
+    openProgramaId.value = id;
+    configOpen.value = false;
+  }
+};
+
+const toggleConfig = () => {
+  if (configOpen.value) {
+    configOpen.value = false;
+  } else {
+    configOpen.value = true;
+    openProgramaId.value = null;
   }
 };
 

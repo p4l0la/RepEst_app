@@ -1,5 +1,5 @@
 <template>
-  <div class="pastel-header p-4 rounded-4 mb-4 border">
+  <div class="pastel-header page-header p-4 rounded-4 mb-4 border">
     <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
       <div>
         <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
@@ -12,7 +12,10 @@
           <span class="badge bg-white text-dark border fw-bold px-3 py-1 rounded-pill fs-8 shadow-xs">
             <i class="bi bi-bullseye text-primary me-1"></i> Meta {{ mesActualNombre }}: <span class="text-primary">{{ metaMesActual }}</span>
           </span>
-          <span v-if="esAtencionCiudadano" class="badge bg-info-subtle text-info border border-info-subtle fw-semibold px-3 py-1 rounded-pill fs-8">
+          <span v-if="esSoloAdmin" class="badge bg-dark-subtle text-dark border border-dark-subtle fw-semibold px-3 py-1 rounded-pill fs-8">
+            <i class="bi bi-shield-lock me-1"></i> Registro Administrativo (Solo Admin, Sin Soporte Físico)
+          </span>
+          <span v-else-if="esAtencionCiudadano" class="badge bg-info-subtle text-info border border-info-subtle fw-semibold px-3 py-1 rounded-pill fs-8">
             <i class="bi bi-laptop me-1"></i> Registro Digital Continuo (Sin Soporte Físico)
           </span>
         </div>
@@ -25,11 +28,12 @@
       </div>
 
       <!-- Acciones: Ver Reporte y Botón Nuevo Reporte -->
-      <div class="d-flex align-items-center gap-2 d-print-none">
+      <div class="page-header-actions d-print-none">
         <button
           type="button"
           class="btn btn-pdf-export px-3 py-2 rounded-4 shadow-sm"
           title="Ver, descargar o imprimir informe oficial de esta actividad"
+          aria-label="Ver Reporte"
           @click="$emit('exportar-pdf')"
         >
           <i class="bi bi-file-earmark-text-fill fs-6"></i>
@@ -37,8 +41,10 @@
         </button>
 
         <button
+          v-if="!esSoloAdmin || authStore.isAdmin"
           type="button"
-          class="btn btn-primary-gradient d-flex align-items-center gap-2 px-3 py-2 rounded-4"
+          class="btn btn-primary-gradient px-3 py-2 rounded-4"
+          aria-label="Nuevo Reporte"
           @click="$emit('crear')"
         >
           <i class="bi bi-plus-circle-fill"></i>
@@ -51,6 +57,7 @@
 
 <script setup>
 import { computed } from 'vue';
+import { useAuthStore } from '@/stores/authStore';
 import { useMetasStore, getMesActualNombre } from '@/stores/metasStore';
 
 const props = defineProps({
@@ -65,11 +72,16 @@ const props = defineProps({
   esAtencionCiudadano: {
     type: Boolean,
     default: false
+  },
+  esSoloAdmin: {
+    type: Boolean,
+    default: false
   }
 });
 
 defineEmits(['crear', 'exportar-pdf']);
 
+const authStore = useAuthStore();
 const metasStore = useMetasStore();
 const mesActualNombre = getMesActualNombre();
 

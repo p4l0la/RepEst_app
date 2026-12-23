@@ -1,10 +1,10 @@
 <template>
   <div class="configuracion-view pb-5">
     <!-- ENCABEZADO INSTITUCIONAL -->
-    <div class="pastel-header p-4 rounded-4 mb-4 border bg-white shadow-sm">
+    <div class="pastel-header page-header p-4 rounded-4 mb-4 border bg-white shadow-sm">
       <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
         <div>
-          <div class="d-flex align-items-center gap-2 mb-1">
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
             <span class="badge bg-primary text-white fw-bold px-3 py-1 rounded-pill fs-8">
               <i class="bi bi-gear-fill me-1"></i> Módulo de Configuración
             </span>
@@ -12,7 +12,7 @@
               Mes Activo: {{ mesActualNombre }}
             </span>
             <span class="badge bg-secondary-subtle text-secondary border fw-semibold px-2 py-1 rounded-pill fs-8">
-              Año Fiscal 2026
+              Año Fiscal {{ metasStore.anioFiscal }}
             </span>
           </div>
           <h2 class="fw-extrabold text-dark mb-1 tracking-tight">
@@ -23,21 +23,21 @@
           </p>
         </div>
 
-        <div class="d-flex align-items-center gap-2 d-print-none">
+        <div class="page-header-actions d-print-none">
           <button
             type="button"
             class="btn btn-outline-secondary btn-sm px-3 py-2 rounded-3"
             title="Restablecer metas oficiales iniciales"
             @click="confirmarRestablecer"
           >
-            <i class="bi bi-arrow-counterclockwise me-1"></i> Restablecer
+            <i class="bi bi-arrow-counterclockwise"></i> Restablecer
           </button>
           <button
             type="button"
             class="btn btn-primary-gradient px-4 py-2 rounded-3 fw-bold shadow-sm"
             @click="guardarCambios"
           >
-            <i class="bi bi-check2-circle me-1"></i> Guardar Metas
+            <i class="bi bi-check2-circle"></i> Guardar Metas
           </button>
         </div>
       </div>
@@ -45,13 +45,13 @@
 
     <!-- BARRA DE NAVEGACIÓN Y FILTRO POR PROGRAMAS -->
     <div class="card card-modern p-3 mb-4 shadow-sm">
-      <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+      <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
         <!-- Dropdown de Selección de Programa -->
-        <div class="d-flex align-items-center gap-2 flex-grow-1" style="max-width: 480px;">
+        <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-2 flex-grow-1 w-100" style="max-width: 560px;">
           <label class="form-label mb-0 text-secondary fw-bold fs-7 text-nowrap d-flex align-items-center gap-1">
             <i class="bi bi-funnel-fill text-primary"></i> Filtrar Programa:
           </label>
-          <div class="input-group">
+          <div class="input-group flex-grow-1">
             <span class="input-group-text bg-light border-end-0 text-muted">
               <i class="bi bi-folder2-open"></i>
             </span>
@@ -83,7 +83,7 @@
         </div>
 
         <!-- Buscador de Actividades -->
-        <div class="input-group" style="max-width: 290px;">
+        <div class="input-group w-100" style="max-width: 320px;">
           <span class="input-group-text bg-white border-end-0 text-muted">
             <i class="bi bi-search"></i>
           </span>
@@ -106,18 +106,18 @@
       >
         <!-- ENCABEZADO DEL PROGRAMA -->
         <div
-          class="p-3 d-flex align-items-center justify-content-between border-bottom"
+          class="p-3 d-flex flex-wrap align-items-center justify-content-between gap-2 border-bottom"
           style="background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);"
         >
-          <div class="d-flex align-items-center gap-3">
+          <div class="d-flex align-items-center gap-3 min-w-0">
             <div
-              class="rounded-circle d-flex align-items-center justify-content-center shadow-sm"
+              class="rounded-circle d-flex align-items-center justify-content-center shadow-sm flex-shrink-0"
               :style="{ width: '42px', height: '42px', backgroundColor: prog.color + '20', color: prog.color }"
             >
               <i :class="['bi', prog.icono, 'fs-5']"></i>
             </div>
-            <div>
-              <div class="d-flex align-items-center gap-2">
+            <div class="min-w-0">
+              <div class="d-flex flex-wrap align-items-center gap-2">
                 <span class="badge text-white fw-bold px-2 py-0 fs-8" :style="{ backgroundColor: prog.color }">
                   {{ prog.codigo }}
                 </span>
@@ -150,7 +150,7 @@
           >
             <!-- Cabecera de la Actividad -->
             <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 mb-2">
-              <div class="d-flex align-items-center gap-2">
+              <div class="d-flex flex-wrap align-items-center gap-2">
                 <span class="badge bg-secondary-subtle text-secondary border fw-bold fs-8">
                   {{ act.codigo }}
                 </span>
@@ -171,11 +171,11 @@
                 <!-- Botones de ayuda rápida -->
                 <button
                   type="button"
-                  class="btn btn-sm btn-light border py-0 px-2 fs-8"
+                  class="btn btn-sm btn-light border py-1 px-2 fs-8"
                   title="Copiar el valor de Enero a todos los meses"
                   @click="copiarPrimerMes(act.codigo)"
                 >
-                  <i class="bi bi-copy me-1 text-primary"></i> Copiar Ene a todos
+                  <i class="bi bi-copy text-primary"></i> Copiar Ene a todos
                 </button>
               </div>
             </div>
@@ -197,33 +197,40 @@
                 <span class="fw-bold fs-8 text-dark text-uppercase">Programado Mensual</span>
               </div>
 
-              <div v-show="!colapsados[act.codigo]">
-                <!-- Pestaña Programado / Reprogramado -->
-                <div class="programado-tab-bar">
-                  <div class="programado-tab">
-                    Programado / Reprogramado
+              <div
+                class="smooth-collapse"
+                :class="{ 'is-open': !colapsados[act.codigo] }"
+                :aria-hidden="Boolean(colapsados[act.codigo])"
+              >
+                <div class="smooth-collapse-inner">
+                  <!-- Pestaña Programado / Reprogramado -->
+                  <div class="programado-tab-bar">
+                    <div class="programado-tab">
+                      Programado / Reprogramado
+                    </div>
                   </div>
-                </div>
 
-                <!-- Caja gris con los 12 meses en una sola fila horizontal -->
-                <div class="programado-box">
-                  <div v-if="formularioMetas[act.codigo]" class="meses-horizontal-strip">
-                    <div
-                      v-for="mes in MESES_ANIO"
-                      :key="mes.key"
-                      class="mes-item-col"
-                      :class="{ 'is-current-month': mes.key === mesActualKey }"
-                    >
-                      <label class="mes-label" :title="`${mes.nombre} (${mes.trimestre})`">
-                        {{ mes.abrev }}:
-                      </label>
-                      <input
-                        v-model.number="formularioMetas[act.codigo][mes.key]"
-                        type="number"
-                        min="0"
-                        class="mes-input"
-                        @input="onInputChange(act.codigo)"
-                      />
+                  <!-- Caja gris con los 12 meses en una sola fila horizontal -->
+                  <div class="programado-box">
+                    <div v-if="formularioMetas[act.codigo]" class="meses-horizontal-strip">
+                      <div
+                        v-for="mes in MESES_ANIO"
+                        :key="mes.key"
+                        class="mes-item-col"
+                        :class="{ 'is-current-month': mes.key === mesActualKey }"
+                      >
+                        <label class="mes-label" :title="`${mes.nombre} (${mes.trimestre})`">
+                          {{ mes.abrev }}:
+                        </label>
+                        <input
+                          v-model.number="formularioMetas[act.codigo][mes.key]"
+                          type="number"
+                          min="0"
+                          class="mes-input"
+                          :tabindex="colapsados[act.codigo] ? -1 : 0"
+                          @input="onInputChange(act.codigo)"
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -242,17 +249,17 @@
     </div>
 
     <!-- BOTÓN INFERIOR DE GUARDAR -->
-    <div class="d-flex align-items-center justify-content-between p-3 mt-4 bg-white border rounded-4 shadow-sm">
+    <div class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center justify-content-between gap-3 p-3 mt-4 bg-white border rounded-4 shadow-sm d-print-none">
       <div class="text-secondary fs-7">
         <i class="bi bi-info-circle me-1 text-primary"></i>
         Las metas modificadas se actualizan al instante en el progreso de la vista de cada actividad según el mes activo (<strong>{{ mesActualNombre }}</strong>).
       </div>
       <button
         type="button"
-        class="btn btn-primary-gradient px-4 py-2 rounded-3 fw-bold shadow-sm"
+        class="btn btn-primary-gradient px-4 py-2 rounded-3 fw-bold shadow-sm flex-shrink-0"
         @click="guardarCambios"
       >
-        <i class="bi bi-check2-circle me-1"></i> Guardar Metas
+        <i class="bi bi-check2-circle"></i> Guardar Metas
       </button>
     </div>
   </div>
@@ -458,14 +465,32 @@ const confirmarRestablecer = () => {
   gap: 8px;
   width: 100%;
   overflow-x: auto;
-  padding-bottom: 2px;
+  padding-bottom: 4px;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
 }
 
 .mes-item-col {
   display: flex;
   flex-direction: column;
   flex: 1 1 0;
-  min-width: 48px;
+  min-width: 52px;
+  scroll-snap-align: start;
+}
+
+@media (max-width: 575.98px) {
+  .programado-mensual-wrapper {
+    padding: 8px 10px;
+  }
+  .programado-box {
+    padding: 8px 10px;
+  }
+  .meses-horizontal-strip {
+    gap: 6px;
+  }
+  .mes-item-col {
+    min-width: 50px;
+  }
 }
 
 .mes-label {

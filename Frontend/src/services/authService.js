@@ -88,5 +88,16 @@ export const authService = {
       localStorage.removeItem(STORAGE_KEYS.ACTIVE_USER);
     }
     return true;
+  },
+
+  async register(payload) {
+    return apiRequest(
+      '/auth/register',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      },
+      { retryOn401: false }
+    );
   }
 };

@@ -8,7 +8,7 @@ export { MESES_ANIO, getMesActualKey, getMesActualNombre };
 
 export const useMetasStore = defineStore('metas', {
   state: () => ({
-    anioFiscal: getAnioActual(),
+    anioFiscal: 2027,
     metas: metasService.getInitialMetas(),
     loading: false,
     initialized: false

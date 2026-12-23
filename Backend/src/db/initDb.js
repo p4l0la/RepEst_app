@@ -122,8 +122,10 @@ async function initDb() {
       }
     }
 
-    // 3. Sembrar Programas, Actividades y Metas 2026
-    const anioInicial = 2026;
+    // 3. Sembrar Programas, Actividades POA 2027 y Metas Mensuales (2027 y 2026)
+    const aniosMetas = [2026, 2027];
+    const idsActividadesActivas = [];
+
     for (const prog of PROGRAMAS_SEED) {
       await client.query(
         `INSERT INTO programas (id, codigo, nombre, descripcion, icono, color, orden)
@@ -134,19 +136,28 @@ async function initDb() {
                descripcion = EXCLUDED.descripcion,
                icono = EXCLUDED.icono,
                color = EXCLUDED.color,
-               orden = EXCLUDED.orden`,
+               orden = EXCLUDED.orden,
+               activo = TRUE`,
         [prog.id, prog.codigo, prog.nombre, prog.descripcion, prog.icono, prog.color, prog.orden]
       );
 
       for (const act of prog.actividades) {
+        idsActividadesActivas.push(act.id);
         const unidadMedida = EVENTO_CONTEO_CODIGOS.has(act.codigo) ? 'JORNADAS' : 'BENEFICIARIOS';
+        const esquemaDetalles = {
+          unidadMedidaTexto: act.unidadMedidaTexto || (unidadMedida === 'JORNADAS' ? 'Jornada' : 'Beneficiaria'),
+          responsableUnidad: act.responsableUnidad || '',
+          soloAdmin: Boolean(act.soloAdmin),
+          tipoRegistro: act.soloAdmin ? 'ADMINISTRATIVO' : 'OPERATIVO'
+        };
+
         await client.query(
           `INSERT INTO actividades (
              id, programa_id, codigo, titulo_sidebar, nombre,
              descripcion_resumida, descripcion_completa, meta_anual_oficial,
-             requiere_soporte_fisico, unidad_medida_meta, orden
+             requiere_soporte_fisico, unidad_medida_meta, esquema_detalles, orden, activo
            )
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb, $12, TRUE)
            ON CONFLICT (id) DO UPDATE
              SET programa_id = EXCLUDED.programa_id,
                  codigo = EXCLUDED.codigo,
@@ -157,7 +168,9 @@ async function initDb() {
                  meta_anual_oficial = EXCLUDED.meta_anual_oficial,
                  requiere_soporte_fisico = EXCLUDED.requiere_soporte_fisico,
                  unidad_medida_meta = EXCLUDED.unidad_medida_meta,
-                 orden = EXCLUDED.orden`,
+                 esquema_detalles = EXCLUDED.esquema_detalles,
+                 orden = EXCLUDED.orden,
+                 activo = TRUE`,
           [
             act.id,
             prog.id,
@@ -169,21 +182,32 @@ async function initDb() {
             act.metaAnual,
             act.requiereSoporteFisico,
             unidadMedida,
+            JSON.stringify(esquemaDetalles),
             act.orden
           ]
         );
 
         const mesesDistribuidos = distribuirMetaAnual(act.metaAnual);
-        for (let i = 0; i < 12; i++) {
-          await client.query(
-            `INSERT INTO metas_mensuales (anio_fiscal, actividad_id, mes_num, meta_programada)
-             VALUES ($1, $2, $3, $4)
-             ON CONFLICT (anio_fiscal, actividad_id, mes_num) DO NOTHING`,
-            [anioInicial, act.id, i + 1, mesesDistribuidos[i]]
-          );
+        for (const anio of aniosMetas) {
+          for (let i = 0; i < 12; i++) {
+            await client.query(
+              `INSERT INTO metas_mensuales (anio_fiscal, actividad_id, mes_num, meta_programada)
+               VALUES ($1, $2, $3, $4)
+               ON CONFLICT (anio_fiscal, actividad_id, mes_num) DO NOTHING`,
+              [anio, act.id, i + 1, mesesDistribuidos[i]]
+            );
+          }
         }
       }
     }
+
+    // Desactivar actividades antiguas pre-2027 para que no aparezcan en el sistema
+    await client.query(
+      `UPDATE actividades
+       SET activo = FALSE
+       WHERE NOT (id = ANY($1::varchar[]))`,
+      [idsActividadesActivas]
+    );
 
     // 4. Sembrar Reportes iniciales solo si no existen reportes previos
     const { rows: countRows } = await client.query('SELECT COUNT(*)::int AS total FROM reportes');

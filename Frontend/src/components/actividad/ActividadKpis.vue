@@ -171,17 +171,11 @@ const metasStore = useMetasStore();
 const reportesStore = useReportesStore();
 
 const codigo = computed(() => props.actividad?.codigo || '');
+const unidadTexto = computed(() => props.actividad?.esquemaDetalles?.unidadMedidaTexto || '');
 
-const isComiteMujeres = computed(() => codigo.value.includes('03-COMITÉ'));
-const isEncuentrosFerias = computed(() => codigo.value.includes('03-ENCUENTROS'));
-const isMujerCaptada = computed(() => codigo.value.includes('01-MUJER CAPTADA'));
-const isJornadasSalud = computed(() => codigo.value.includes('02-JORNADAS'));
-const isPrevencionEmbarazo = computed(() => codigo.value.includes('07-PREVENCIÓN'));
-const isFormacionP05 = computed(() => codigo.value.includes('03-FORMACIÓN'));
-
-// Actividades donde Card 1 es conteo total de reportes (encuentro, jornada o taller) y Card 2 es suma de beneficiarios
+// Actividades donde Card 1 es conteo total de reportes y Card 2 es suma de beneficiarios/ejecutado
 const isEventoConteoActividad = computed(() => {
-  return isEncuentrosFerias.value || isJornadasSalud.value || isPrevencionEmbarazo.value || isFormacionP05.value;
+  return props.actividad?.unidadMedidaMeta === 'JORNADAS';
 });
 
 const kpiCard1Value = computed(() => {
@@ -192,25 +186,15 @@ const kpiCard1Value = computed(() => {
 });
 
 const kpiCard1Label = computed(() => {
-  if (isComiteMujeres.value) return 'Mujeres Atendidas';
   if (props.esAtencionCiudadano) return 'Total Ciudadanos Atendidos';
+  if (unidadTexto.value) return `Ejecutado (${unidadTexto.value})`;
   return 'Total Ejecutado';
 });
 
 const kpiCard1Unit = computed(() => {
-  if (isEncuentrosFerias.value) {
-    return props.kpis.totalReportes === 1 ? 'encuentro' : 'encuentros';
-  }
-  if (isJornadasSalud.value) {
-    return props.kpis.totalReportes === 1 ? 'jornada' : 'jornadas';
-  }
-  if (isPrevencionEmbarazo.value || isFormacionP05.value) {
-    return props.kpis.totalReportes === 1 ? 'taller' : 'talleres';
-  }
-  if (isComiteMujeres.value) return 'mujeres atendidas';
-  if (isMujerCaptada.value) return 'mujeres captadas';
+  if (unidadTexto.value) return unidadTexto.value.toLowerCase();
   if (props.esAtencionCiudadano) return 'ciudadanos';
-  return 'beneficiarias';
+  return isEventoConteoActividad.value ? 'registros' : 'beneficiarias';
 });
 
 const kpiCard1Icon = computed(() => {
@@ -227,35 +211,27 @@ const kpiCard2Value = computed(() => {
 
 const kpiCard2Label = computed(() => {
   if (isEventoConteoActividad.value) {
-    return 'Personas Beneficiadas';
+    return 'Total Acumulado';
   }
-  if (isComiteMujeres.value) return 'Comités Conformados';
-  if (isMujerCaptada.value) return 'Talleres Registrados';
   return 'Reportes Registrados';
 });
 
 const kpiCard2Unit = computed(() => {
   if (isEventoConteoActividad.value) {
-    return 'personas';
+    return 'benef./unid.';
   }
-  if (isComiteMujeres.value) return 'comités';
-  if (isMujerCaptada.value) return 'talleres';
-  return 'jornadas';
+  return 'registros';
 });
 
 const kpiCard2Subtitle = computed(() => {
   if (isEventoConteoActividad.value) {
-    return 'Suma total acumulada de lo ejecutado';
+    return 'Suma total acumulada en reportes';
   }
-  if (isComiteMujeres.value) return 'Estructuras populares constituidas';
-  if (isMujerCaptada.value) return 'Talleres formativos en sistema';
   return 'Registros acumulados en sistema';
 });
 
 const kpiCard2Icon = computed(() => {
   if (isEventoConteoActividad.value) return 'bi bi-people-fill';
-  if (isComiteMujeres.value) return 'bi bi-award-fill';
-  if (isMujerCaptada.value) return 'bi bi-easel2-fill';
   return 'bi bi-journal-text';
 });
 

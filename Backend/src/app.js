@@ -10,6 +10,7 @@ import catalogoRoutes from './routes/catalogoRoutes.js';
 import reportesRoutes from './routes/reportesRoutes.js';
 import metasRoutes from './routes/metasRoutes.js';
 import estadisticasRoutes from './routes/estadisticasRoutes.js';
+import usuariosRoutes from './routes/usuariosRoutes.js';
 
 export function createApp() {
   const app = express();
@@ -39,6 +40,7 @@ export function createApp() {
   app.use('/api/v1/reportes', reportesRoutes);
   app.use('/api/v1/metas', metasRoutes);
   app.use('/api/v1/estadisticas', estadisticasRoutes);
+  app.use('/api/v1/usuarios', usuariosRoutes);
 
   app.use('/api', (_req, res) => {
     res.status(404).json({

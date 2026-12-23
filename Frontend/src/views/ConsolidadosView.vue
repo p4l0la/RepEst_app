@@ -1,7 +1,7 @@
 <template>
   <div class="consolidados-view">
     <!-- Header -->
-    <div class="pastel-header p-4 rounded-4 mb-4 border">
+    <div class="pastel-header page-header p-4 rounded-4 mb-4 border">
       <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
         <div>
           <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-bold px-3 py-1 rounded-pill fs-8 mb-2">
@@ -14,15 +14,15 @@
         </div>
 
         <!-- Botones Imprimir / Exportar Excel / Exportar PDF -->
-        <div class="d-flex align-items-center gap-2">
+        <div class="page-header-actions d-print-none">
           <button type="button" class="btn btn-outline-secondary bg-white px-3 py-2 rounded-4 fs-7" @click="imprimirReporte">
-            <i class="bi bi-printer me-1"></i> Imprimir
+            <i class="bi bi-printer"></i> Imprimir
           </button>
           <button type="button" class="btn btn-success-gradient px-3 py-2 rounded-4 fs-7" @click="exportarExcelConsolidado">
-            <i class="bi bi-file-earmark-excel-fill me-1"></i> Exportar Excel
+            <i class="bi bi-file-earmark-excel-fill"></i> Exportar Excel
           </button>
           <button type="button" class="btn btn-pdf-export px-3 py-2 rounded-4 fs-7" @click="exportarPdf">
-            <i class="bi bi-file-earmark-pdf-fill me-1"></i> Exportar PDF
+            <i class="bi bi-file-earmark-pdf-fill"></i> Exportar PDF
           </button>
         </div>
       </div>

@@ -78,7 +78,7 @@
       <!-- Gráfica de Ejecución de Metas por Programa -->
       <div class="col-12">
         <div class="card card-modern p-4 h-100">
-          <div class="d-flex align-items-center justify-content-between mb-4">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
             <div>
               <h5 class="fw-bold text-dark mb-1">Ejecución Mensual vs. Metas Institucionales</h5>
               <p class="text-secondary fs-8 mb-0">Cumplimiento físico de beneficiarias por programa activo</p>
@@ -95,12 +95,12 @@
               :key="prog.id"
               class="p-3 rounded-4 bg-light border"
             >
-              <div class="d-flex align-items-center justify-content-between mb-2">
-                <div class="d-flex align-items-center gap-2">
-                  <i :class="['bi', prog.icono]" :style="{ color: prog.color }"></i>
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                <div class="d-flex align-items-center gap-2 min-w-0">
+                  <i :class="['bi', prog.icono, 'flex-shrink-0']" :style="{ color: prog.color }"></i>
                   <span class="fw-bold text-dark fs-7">{{ prog.codigo }}: {{ prog.nombre }}</span>
                 </div>
-                <div class="text-end">
+                <div class="text-end text-nowrap">
                   <span class="fw-extrabold text-primary fs-6">{{ prog.ejecutado }}</span>
                   <span class="text-muted fs-8"> / {{ prog.meta }} meta</span>
                   <span class="badge ms-2" :class="prog.porcentaje >= 80 ? 'bg-success' : 'bg-primary'">
@@ -133,7 +133,7 @@
         <div
           v-for="mun in territorioStats"
           :key="mun.nombre"
-          class="col-sm-6 col-md-4 col-xl"
+          class="col-sm-6 col-lg-4"
         >
           <div class="p-3 rounded-4 bg-light border h-100 text-center">
             <div class="fw-bold text-dark fs-7 text-truncate">{{ mun.nombre }}</div>

@@ -14,7 +14,7 @@
     ></div>
 
     <div
-      class="modal-dialog modal-dialog-centered"
+      class="modal-dialog modal-dialog-centered base-modal-dialog"
       :class="{ 'modal-dialog-scrollable': scrollable, 'modal-lg': size === 'lg', 'modal-sm': size === 'sm', 'modal-xl': size === 'xl' }"
       :style="customMaxWidth ? { maxWidth: customMaxWidth } : {}"
     >
@@ -22,15 +22,15 @@
         
         <!-- HEADER DEL MODAL -->
         <div
-          class="modal-header border-0 p-4 pb-3"
+          class="modal-header border-0 p-4 pb-3 align-items-start"
           :style="{ background: headerGradient || defaultHeaderGradient }"
         >
           <slot name="header">
-            <div class="d-flex align-items-center gap-3 w-100 pe-3">
+            <div class="d-flex align-items-start gap-3 w-100 pe-3 min-w-0">
               <div v-if="icon" class="modal-icon-badge shadow-sm" :class="iconBadgeClass">
                 <i :class="['bi', icon, 'fs-4']"></i>
               </div>
-              <div class="flex-grow-1 text-truncate">
+              <div class="flex-grow-1 min-w-0">
                 <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
                   <span
                     v-if="badgeText"
@@ -41,10 +41,10 @@
                   </span>
                   <slot name="header-badge"></slot>
                 </div>
-                <h5 :id="titleId" class="modal-title fw-bold text-dark text-truncate mb-0">
+                <h5 :id="titleId" class="modal-title fw-bold text-dark mb-0">
                   {{ title }}
                 </h5>
-                <div v-if="subtitle" class="text-secondary fs-8 mt-1 text-truncate">
+                <div v-if="subtitle" class="text-secondary fs-8 mt-1">
                   {{ subtitle }}
                 </div>
               </div>
@@ -52,7 +52,7 @@
           </slot>
           <button
             type="button"
-            class="btn-close"
+            class="btn-close flex-shrink-0"
             aria-label="Cerrar modal"
             @click="$emit('close')"
           ></button>
@@ -64,7 +64,7 @@
         </div>
 
         <!-- FOOTER OPCIONAL -->
-        <div v-if="$slots.footer" class="modal-footer border-top p-3 px-4 bg-white">
+        <div v-if="$slots.footer" class="modal-footer border-top p-3 px-4 bg-white d-flex flex-wrap align-items-center gap-2">
           <slot name="footer"></slot>
         </div>
 
@@ -151,10 +151,62 @@ const onBackdropClick = () => {
   background-color: rgba(15, 23, 42, 0.65);
   backdrop-filter: blur(4px);
   z-index: 1070;
+  animation: fadeIn 0.2s ease;
 }
 
 .modal-dialog {
   z-index: 1075;
+  width: calc(100% - 1.5rem);
+  max-height: calc(100vh - 1.5rem);
+  max-height: calc(100dvh - 1.5rem);
+}
+
+.base-modal-dialog .modal-content {
+  max-height: calc(100vh - 1.5rem);
+  max-height: calc(100dvh - 1.5rem);
+  display: flex;
+  flex-direction: column;
+}
+
+.base-modal-dialog .modal-header {
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+  gap: 0.75rem;
+}
+
+.base-modal-dialog .modal-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.base-modal-dialog .modal-footer {
+  flex-shrink: 0;
+}
+
+@media (max-width: 575.98px) {
+  .modal-dialog {
+    width: calc(100% - 1rem);
+    margin: 0.5rem auto;
+    max-height: calc(100vh - 1rem);
+    max-height: calc(100dvh - 1rem);
+  }
+  .base-modal-dialog .modal-content {
+    max-height: calc(100vh - 1rem);
+    max-height: calc(100dvh - 1rem);
+  }
+  .base-modal-dialog .modal-header {
+    padding: 1rem 1rem 0.75rem !important;
+  }
+  .base-modal-dialog .modal-body {
+    padding: 1rem !important;
+  }
+  .base-modal-dialog .modal-footer {
+    padding: 0.75rem 1rem !important;
+  }
+  .base-modal-dialog .modal-footer > div {
+    width: 100%;
+  }
 }
 
 .modal-icon-badge {

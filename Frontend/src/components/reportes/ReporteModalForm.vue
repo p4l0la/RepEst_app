@@ -194,44 +194,32 @@
               <label class="form-label text-secondary fw-semibold fs-7 mb-1">
                 Municipio <span class="text-danger">*</span>
               </label>
-              <input
-                v-model="formData.municipio"
-                type="text"
-                list="lista-municipios-lara"
-                class="form-control bg-white"
+              <SearchableSelect
+                :model-value="formData.municipio"
+                :options="territorioStore.municipios"
+                label-key="nombre"
+                value-key="nombre"
                 placeholder="Escribe o selecciona municipio..."
-                autocomplete="off"
-                @change="onMunicipioChange"
-                @input="onMunicipioInput"
                 required
+                @update:model-value="onMunicipioChange"
               />
-              <datalist id="lista-municipios-lara">
-                <option v-for="mun in territorioStore.municipios" :key="mun.id" :value="mun.nombre">
-                  {{ mun.nombre }}
-                </option>
-              </datalist>
             </div>
 
             <div class="col-md-4">
               <label class="form-label text-secondary fw-semibold fs-7 mb-1">
                 Parroquia <span class="text-danger">*</span>
               </label>
-              <input
-                v-model="formData.parroquia"
-                type="text"
-                list="lista-parroquias-lara"
-                class="form-control bg-white"
+              <SearchableSelect
+                :model-value="formData.parroquia"
+                :options="parroquiasDisponibles"
+                label-key="nombre"
+                value-key="nombre"
                 placeholder="Escribe o selecciona parroquia..."
-                autocomplete="off"
+                disabled-placeholder="Selecciona primero un municipio"
                 :disabled="!municipioValido"
-                @change="onParroquiaChange"
                 required
+                @update:model-value="onParroquiaChange"
               />
-              <datalist id="lista-parroquias-lara">
-                <option v-for="parr in parroquiasDisponibles" :key="parr.id" :value="parr.nombre">
-                  {{ parr.nombre }}
-                </option>
-              </datalist>
             </div>
 
             <div class="col-md-4">
@@ -242,7 +230,7 @@
               <select
                 v-model="formData.comuna"
                 class="form-select bg-white"
-                :disabled="!formData.parroquia"
+                :disabled="!parroquiaValida"
               >
                 <option value="">Sin comuna / No aplica</option>
                 <option v-for="com in comunasDisponibles" :key="com" :value="com">
@@ -347,7 +335,7 @@
                   class="badge rounded-pill px-3 py-1 fs-7 fw-bold"
                   :class="esAtencionCiudadano ? 'bg-success text-white' : 'bg-warning text-dark'"
                 >
-                  {{ esAtencionCiudadano ? 'ENTREGADO (Digital Directo)' : formData.estado }}
+                  {{ esAtencionCiudadano ? (esSoloAdmin ? 'ENTREGADO (Registro Admin)' : 'ENTREGADO (Digital Directo)') : formData.estado }}
                 </span>
                 <span class="text-muted fs-8">
                   {{ esAtencionCiudadano ? 'Sin soporte físico' : 'Solo Admin valida entrega' }}
@@ -383,7 +371,7 @@
           Cerrar
         </button>
       </div>
-      <div v-else class="d-flex align-items-center justify-content-end gap-2 w-100">
+      <div v-else class="d-flex flex-wrap align-items-center justify-content-end gap-2 w-100">
         <button
           type="button"
           class="btn btn-secondary-soft px-4"
@@ -396,7 +384,7 @@
           class="btn btn-primary-gradient px-4"
           @click="handleSubmit"
         >
-          <i class="bi bi-check2-circle me-1"></i>
+          <i class="bi bi-check2-circle"></i>
           {{ isEditing ? 'Guardar Cambios' : 'Registrar Reporte' }}
         </button>
       </div>
@@ -414,6 +402,7 @@ import { useFormValidation, validators } from '@/composables/useFormValidation';
 import { formatDate } from '@/utils/formatters';
 import { determinePeriodFromDate } from '@/utils/calculations';
 import BaseModal from '@/components/common/BaseModal.vue';
+import SearchableSelect from '@/components/common/SearchableSelect.vue';
 
 const props = defineProps({
   actividadCodigo: {
@@ -440,13 +429,24 @@ const { validateForm, firstError } = useFormValidation();
 
 const isEditing = computed(() => Boolean(props.reporteParaEditar));
 
+const actividadInfo = computed(() => territorioStore.getActividadByCodigo(props.actividadCodigo));
+
 const esAtencionCiudadano = computed(() => {
-  return props.actividadCodigo.includes('ATENCIÓN AL CIUDADANO');
+  return (
+    props.actividadCodigo === '010007' ||
+    props.actividadCodigo.includes('ATENCIÓN AL CIUDADANO') ||
+    actividadInfo.value?.requiereSoporteFisico === false
+  );
+});
+
+const esSoloAdmin = computed(() => {
+  return Boolean(actividadInfo.value?.esquemaDetalles?.soloAdmin);
 });
 
 const labelTotalEjecutado = computed(() => {
-  if (props.actividadCodigo.includes('03-COMITÉ')) {
-    return 'Mujeres Atendidas en Asamblea';
+  const unidad = actividadInfo.value?.esquemaDetalles?.unidadMedidaTexto;
+  if (unidad) {
+    return `Total Ejecutado (${unidad})`;
   }
   if (esAtencionCiudadano.value) {
     return 'Total Ciudadanos Atendidos';
@@ -485,48 +485,49 @@ const formData = ref({
 });
 
 const municipioValido = computed(() => {
-  return territorioStore.municipios.some(
-    (m) => m.nombre.toLowerCase() === (formData.value.municipio || '').trim().toLowerCase()
-  );
+  return Boolean(territorioStore.findMunicipio(formData.value.municipio));
 });
 
 const parroquiasDisponibles = computed(() => {
   return territorioStore.getParroquiasByMunicipio(formData.value.municipio);
 });
 
+const parroquiaValida = computed(() => {
+  return Boolean(territorioStore.findParroquia(formData.value.municipio, formData.value.parroquia));
+});
+
 const comunasDisponibles = computed(() => {
   return territorioStore.getComunasByParroquia(formData.value.municipio, formData.value.parroquia);
 });
 
-const onMunicipioInput = () => {
-  const match = territorioStore.municipios.find(
-    (m) => m.nombre.toLowerCase() === (formData.value.municipio || '').trim().toLowerCase()
-  );
-  if (!match) {
+const onMunicipioChange = (nuevoMunicipio) => {
+  const municipioAnterior = formData.value.municipio;
+  formData.value.municipio = nuevoMunicipio || '';
+  if (formData.value.municipio !== municipioAnterior) {
     formData.value.parroquia = '';
     formData.value.comuna = '';
   }
 };
 
-const onMunicipioChange = () => {
-  const parrs = parroquiasDisponibles.value;
-  if (!parrs.some((p) => p.nombre.toLowerCase() === (formData.value.parroquia || '').trim().toLowerCase())) {
-    formData.value.parroquia = parrs.length > 0 ? parrs[0].nombre : '';
+const onParroquiaChange = (nuevaParroquia) => {
+  const parroquiaAnterior = formData.value.parroquia;
+  formData.value.parroquia = nuevaParroquia || '';
+  if (formData.value.parroquia !== parroquiaAnterior) {
+    formData.value.comuna = '';
   }
-  formData.value.comuna = '';
-};
-
-const onParroquiaChange = () => {
-  formData.value.comuna = '';
 };
 
 onMounted(() => {
   if (props.reporteParaEditar) {
     const r = props.reporteParaEditar;
+    const municipioEncontrado = territorioStore.findMunicipio(r.municipio);
+    const parroquiaEncontrada = municipioEncontrado
+      ? territorioStore.findParroquia(municipioEncontrado.nombre, r.parroquia)
+      : null;
     formData.value = {
       fecha: r.fecha || todayLocal(),
-      municipio: r.municipio || 'Iribarren (Barquisimeto)',
-      parroquia: r.parroquia || 'Concepción',
+      municipio: municipioEncontrado?.nombre || r.municipio || 'Iribarren (Barquisimeto)',
+      parroquia: parroquiaEncontrada?.nombre || r.parroquia || 'Concepción',
       comuna: r.comuna && r.comuna !== 'Sin Comuna Asignada' ? r.comuna : '',
       direccionLugar: r.direccionLugar || '',
       responsable: r.responsablePrincipal || (Array.isArray(r.responsables) ? r.responsables.join(', ') : (r.responsable || '')),
@@ -545,6 +546,17 @@ onMounted(() => {
 const handleSubmit = async () => {
   // Validación declarativa limpia con useFormValidation
   const rules = {
+    municipio: [
+      validators.required('Por favor selecciona el municipio.'),
+      (value) => (territorioStore.findMunicipio(value) ? null : 'Selecciona un municipio válido de la lista.')
+    ],
+    parroquia: [
+      validators.required('Por favor selecciona la parroquia.'),
+      (value) =>
+        territorioStore.findParroquia(formData.value.municipio, value)
+          ? null
+          : 'Selecciona una parroquia válida que corresponda al municipio elegido.'
+    ],
     responsable: [validators.required('Por favor escribe el nombre del servidor o responsable a cargo.')],
     direccionLugar: [validators.required('Por favor ingresa la dirección o lugar donde se ejecutó la actividad.')],
     descripcion: [validators.required('Por favor ingresa una breve descripción de la actividad.')],

@@ -22,7 +22,11 @@
 
       <!-- Vista Enrutada — único área con scroll vertical -->
       <main class="content-body p-3 p-lg-4">
-        <router-view></router-view>
+        <router-view v-slot="{ Component }">
+          <transition name="page" mode="out-in">
+            <component :is="Component" />
+          </transition>
+        </router-view>
       </main>
     </div>
 

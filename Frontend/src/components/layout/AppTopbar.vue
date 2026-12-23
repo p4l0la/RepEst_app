@@ -1,9 +1,9 @@
 <template>
-  <header class="app-topbar bg-white border-bottom px-3 px-lg-4 py-2 d-flex align-items-center justify-content-between sticky-top">
-    <div class="d-flex align-items-center gap-3">
+  <header class="app-topbar bg-white border-bottom px-3 px-lg-4 py-2 d-flex align-items-center justify-content-between gap-2 sticky-top">
+    <div class="d-flex align-items-center gap-2 gap-lg-3 min-w-0">
       <!-- Toggle sidebar móvil -->
       <button
-        class="btn btn-outline-secondary d-lg-none btn-sm border-0"
+        class="btn btn-outline-secondary d-lg-none btn-sm border-0 flex-shrink-0"
         aria-label="Abrir Menú"
         @click="$emit('toggle-mobile')"
       >
@@ -11,7 +11,7 @@
       </button>
 
       <!-- Breadcrumbs -->
-      <div class="d-none d-sm-block">
+      <div class="d-none d-sm-block min-w-0">
         <nav aria-label="breadcrumb">
           <ol class="breadcrumb mb-0 fs-7">
             <li class="breadcrumb-item text-muted">Iremujer</li>
@@ -25,13 +25,13 @@
     </div>
 
     <!-- Acciones Rápidas del Topbar -->
-    <div class="d-flex align-items-center gap-2">
+    <div class="d-flex align-items-center gap-2 flex-shrink-0">
       <!-- Simulador de Rol con 1 clic -->
       <div v-if="demoModeEnabled" class="d-flex align-items-center bg-light p-1 rounded-pill border">
         <span class="fs-8 text-muted px-2 fw-semibold d-none d-md-inline">Simular:</span>
         <button
           type="button"
-          class="btn btn-sm rounded-pill px-2 py-0 fs-8 fw-bold"
+          class="btn btn-sm rounded-pill px-2 py-1 fs-8 fw-bold"
           :class="authStore.isAdmin ? 'btn-primary shadow-sm text-white' : 'text-muted'"
           @click="setRole('Admin')"
         >
@@ -39,7 +39,7 @@
         </button>
         <button
           type="button"
-          class="btn btn-sm rounded-pill px-2 py-0 fs-8 fw-bold"
+          class="btn btn-sm rounded-pill px-2 py-1 fs-8 fw-bold"
           :class="!authStore.isAdmin ? 'btn-danger shadow-sm text-white' : 'text-muted'"
           @click="setRole('Trabajador')"
         >
@@ -48,7 +48,10 @@
       </div>
 
       <!-- Indicador Conexión Backend PostgreSQL -->
-      <div class="badge rounded-pill d-flex align-items-center gap-1 px-3 py-2 fs-8 bg-success-subtle text-success border border-success">
+      <div
+        class="badge rounded-pill d-flex align-items-center gap-1 px-3 py-2 fs-8 bg-success-subtle text-success border border-success"
+        title="PostgreSQL Conectado"
+      >
         <span class="live-pulse"></span>
         <span class="d-none d-md-inline">PostgreSQL Conectado</span>
       </div>
@@ -83,7 +86,7 @@ const currentActividadCodigo = computed(() => {
 const currentBreadcrumbCategory = computed(() => {
   if (route.path === '/dashboard') return 'Estadística General';
   if (route.path === '/consolidados') return 'Reportes Periódicos';
-  if (route.path === '/configuracion') return 'Sistema';
+  if (route.path.startsWith('/configuracion')) return 'Configuración';
   if (currentActividadCodigo.value) {
     const act = territorioStore.getActividadByCodigo(currentActividadCodigo.value);
     return act?.programa?.codigo || 'Programas';
@@ -94,7 +97,9 @@ const currentBreadcrumbCategory = computed(() => {
 const currentBreadcrumbTitle = computed(() => {
   if (route.path === '/dashboard') return 'Dashboard';
   if (route.path === '/consolidados') return 'Consolidados Institucionales';
-  if (route.path === '/configuracion') return 'Configuración de Metas';
+  if (route.name === 'ConfiguracionUsuarios') return 'Configuración de Usuarios';
+  if (route.name === 'ConfiguracionProgramadoMensual') return 'Programado Mensual';
+  if (route.path.startsWith('/configuracion')) return 'Configuración';
   return currentActividadCodigo.value || 'Detalle';
 });
 
