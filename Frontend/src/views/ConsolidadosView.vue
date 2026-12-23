@@ -28,84 +28,42 @@
       </div>
     </div>
 
-    <!-- Filtros de Período -->
-    <div class="card card-modern p-3 mb-4">
-      <div class="row g-3 align-items-center">
-        <!-- Selector de Tipo de Período -->
-        <div class="col-md-4">
-          <label class="form-label text-secondary fw-semibold fs-7 mb-1">Tipo de Consolidado</label>
-          <div class="btn-group w-100" role="group">
-            <button
-              type="button"
-              class="btn btn-sm"
-              :class="periodoTipo === 'mensual' ? 'btn-primary text-white' : 'btn-outline-secondary bg-white text-dark'"
-              @click="cambiarPeriodoTipo('mensual')"
-            >
-              Mensual
-            </button>
-            <button
-              type="button"
-              class="btn btn-sm"
-              :class="periodoTipo === 'trimestral' ? 'btn-primary text-white' : 'btn-outline-secondary bg-white text-dark'"
-              @click="cambiarPeriodoTipo('trimestral')"
-            >
-              Trimestral
-            </button>
-            <button
-              type="button"
-              class="btn btn-sm"
-              :class="periodoTipo === 'semestral' ? 'btn-primary text-white' : 'btn-outline-secondary bg-white text-dark'"
-              @click="cambiarPeriodoTipo('semestral')"
-            >
-              Semestral
-            </button>
-          </div>
+    <!-- Barra compacta de resumen y botón para abrir Modal de Filtros -->
+    <div class="card card-modern p-3 mb-4 d-print-none">
+      <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 fs-8">
+            <i class="bi bi-calendar3 me-1"></i> {{ periodoTipoLabel }}: {{ corteEtiquetaTexto }}
+          </span>
+          <span class="badge bg-light text-dark border px-3 py-2 fs-8">
+            <i class="bi bi-geo-alt-fill text-danger me-1"></i> {{ filtroMunicipio || 'Todos los Municipios' }}
+          </span>
+          <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 fs-8">
+            <i class="bi bi-list-check me-1"></i> {{ actividadesSeleccionadas.length }} de {{ totalActividadesGlobal }} actividades
+          </span>
         </div>
 
-        <!-- Selector de Corte Específico -->
-        <div class="col-md-4">
-          <label class="form-label text-secondary fw-semibold fs-7 mb-1">
-            Corte Seleccionado ({{ periodoTipoLabel }})
-          </label>
-          <select v-model="corteSeleccionado" class="form-select form-select-sm">
-            <!-- OPCIONES MENSUALES (TODOS LOS MESES) -->
-            <template v-if="periodoTipo === 'mensual'">
-              <option value="TODOS">Todos los Meses del Año</option>
-              <option v-for="m in MESES_ANIO" :key="m.key" :value="m.nombre">
-                {{ m.nombre }} {{ anioSeleccionado }}
-              </option>
-            </template>
-
-            <!-- OPCIONES TRIMESTRALES (I, II, III, IV) -->
-            <template v-else-if="periodoTipo === 'trimestral'">
-              <option value="TODOS">Todos los Trimestres (Año Completo)</option>
-              <option value="T1">Trimestre I (Enero - Marzo {{ anioSeleccionado }})</option>
-              <option value="T2">Trimestre II (Abril - Junio {{ anioSeleccionado }})</option>
-              <option value="T3">Trimestre III (Julio - Septiembre {{ anioSeleccionado }})</option>
-              <option value="T4">Trimestre IV (Octubre - Diciembre {{ anioSeleccionado }})</option>
-            </template>
-
-            <!-- OPCIONES SEMESTRALES (I y II) -->
-            <template v-else-if="periodoTipo === 'semestral'">
-              <option value="TODOS">Ambos Semestres (Año Completo)</option>
-              <option value="S1">Semestre I (Enero - Junio {{ anioSeleccionado }})</option>
-              <option value="S2">Semestre II (Julio - Diciembre {{ anioSeleccionado }})</option>
-            </template>
-          </select>
-        </div>
-
-        <!-- Filtro Territorial por Municipio -->
-        <div class="col-md-4">
-          <label class="form-label text-secondary fw-semibold fs-7 mb-1">Filtrar por Territorio</label>
-          <select v-model="filtroMunicipio" class="form-select form-select-sm">
-            <option value="">Todos los Municipios de Lara</option>
-            <option v-for="mun in territorioStore.municipios" :key="mun.id" :value="mun.nombre">
-              {{ mun.nombre }}
-            </option>
-          </select>
-        </div>
+        <button
+          type="button"
+          class="btn btn-primary-gradient px-3 py-2 rounded-4 fs-7 align-self-start align-self-md-center"
+          @click="modalFiltrosAbierto = true"
+        >
+          <i class="bi bi-sliders me-1"></i> Filtrar / Elegir Reporte
+        </button>
       </div>
     </div>
+
+    <!-- Modal de Filtros y Selección de Actividades -->
+    <ConsolidadoFilterModal
+      v-if="modalFiltrosAbierto"
+      :anio="anioSeleccionado"
+      :periodo-tipo="periodoTipo"
+      :corte-seleccionado="corteSeleccionado"
+      :filtro-municipio="filtroMunicipio"
+      :actividades-seleccionadas="actividadesSeleccionadas"
+      @close="modalFiltrosAbierto = false"
+      @apply="aplicarFiltrosModal"
+    />
 
     <!-- Tabla Consolidada por Programa -->
     <div class="card card-modern overflow-hidden mb-4">
@@ -136,7 +94,7 @@
             </tr>
           </thead>
           <tbody>
-            <template v-for="prog in territorioStore.programas" :key="prog.id">
+            <template v-for="prog in programasFiltrados" :key="prog.id">
               <tr v-for="(act, aIdx) in prog.actividades" :key="act.id">
                 <!-- Columna Programa (Rowspan) -->
                 <td v-if="aIdx === 0" :rowspan="prog.actividades.length" class="fw-bold bg-white text-dark align-top border-end">
@@ -207,7 +165,8 @@ import { useTerritorioStore } from '@/stores/territorioStore';
 import { useMetasStore } from '@/stores/metasStore';
 import { useExport } from '@/composables/useExport';
 import { reportesService } from '@/services/reportesService';
-import { MESES_ANIO, getAnioActual, getMesActualNombre } from '@/utils/constants';
+import { getAnioActual, getMesActualNombre } from '@/utils/constants';
+import ConsolidadoFilterModal from '@/components/consolidados/ConsolidadoFilterModal.vue';
 
 const reportesStore = useReportesStore();
 const territorioStore = useTerritorioStore();
@@ -218,7 +177,41 @@ const anioSeleccionado = ref(getAnioActual());
 const periodoTipo = ref('mensual');
 const corteSeleccionado = ref(getMesActualNombre());
 const filtroMunicipio = ref('');
+const modalFiltrosAbierto = ref(false);
+const actividadesSeleccionadas = ref(
+  territorioStore.programas.flatMap((p) => p.actividades.map((a) => a.codigo))
+);
 const consolidadoServer = ref(null);
+
+const totalActividadesGlobal = computed(() => {
+  return territorioStore.programas.reduce((acc, p) => acc + p.actividades.length, 0);
+});
+
+const programasFiltrados = computed(() => {
+  const setSel = new Set(actividadesSeleccionadas.value);
+  return territorioStore.programas
+    .map((prog) => ({
+      ...prog,
+      actividades: prog.actividades.filter((a) => setSel.has(a.codigo))
+    }))
+    .filter((prog) => prog.actividades.length > 0);
+});
+
+watch(
+  () => territorioStore.programas,
+  (progs) => {
+    if (actividadesSeleccionadas.value.length === 0 && progs.length > 0) {
+      actividadesSeleccionadas.value = progs.flatMap((p) => p.actividades.map((a) => a.codigo));
+    }
+  }
+);
+
+const aplicarFiltrosModal = (filtros) => {
+  periodoTipo.value = filtros.periodoTipo;
+  corteSeleccionado.value = filtros.corteSeleccionado;
+  filtroMunicipio.value = filtros.filtroMunicipio;
+  actividadesSeleccionadas.value = filtros.actividadesSeleccionadas;
+};
 
 const cargarConsolidado = async () => {
   try {
@@ -319,10 +312,7 @@ const getActStats = (actCodigo) => {
 };
 
 const totalConsolidado = computed(() => {
-  if (consolidadoServer.value?.totalConsolidado !== undefined) {
-    return consolidadoServer.value.totalConsolidado;
-  }
-  return territorioStore.programas.reduce(
+  return programasFiltrados.value.reduce(
     (acc, prog) => acc + prog.actividades.reduce((s, a) => s + getActStats(a.codigo).beneficiarias, 0),
     0
   );
@@ -346,7 +336,7 @@ const exportarExcelConsolidado = () => {
   ];
 
   const rows = [];
-  territorioStore.programas.forEach((prog) => {
+  programasFiltrados.value.forEach((prog) => {
     prog.actividades.forEach((act) => {
       const stats = getActStats(act.codigo);
       rows.push([

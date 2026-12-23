@@ -194,35 +194,44 @@
               <label class="form-label text-secondary fw-semibold fs-7 mb-1">
                 Municipio <span class="text-danger">*</span>
               </label>
-              <select
+              <input
                 v-model="formData.municipio"
-                class="form-select bg-white"
+                type="text"
+                list="lista-municipios-lara"
+                class="form-control bg-white"
+                placeholder="Escribe o selecciona municipio..."
+                autocomplete="off"
                 @change="onMunicipioChange"
+                @input="onMunicipioInput"
                 required
-              >
-                <option value="" disabled>Seleccione Municipio...</option>
+              />
+              <datalist id="lista-municipios-lara">
                 <option v-for="mun in territorioStore.municipios" :key="mun.id" :value="mun.nombre">
                   {{ mun.nombre }}
                 </option>
-              </select>
+              </datalist>
             </div>
 
             <div class="col-md-4">
               <label class="form-label text-secondary fw-semibold fs-7 mb-1">
                 Parroquia <span class="text-danger">*</span>
               </label>
-              <select
+              <input
                 v-model="formData.parroquia"
-                class="form-select bg-white"
-                :disabled="!formData.municipio"
+                type="text"
+                list="lista-parroquias-lara"
+                class="form-control bg-white"
+                placeholder="Escribe o selecciona parroquia..."
+                autocomplete="off"
+                :disabled="!municipioValido"
                 @change="onParroquiaChange"
                 required
-              >
-                <option value="" disabled>Seleccione Parroquia...</option>
+              />
+              <datalist id="lista-parroquias-lara">
                 <option v-for="parr in parroquiasDisponibles" :key="parr.id" :value="parr.nombre">
                   {{ parr.nombre }}
                 </option>
-              </select>
+              </datalist>
             </div>
 
             <div class="col-md-4">
@@ -468,11 +477,17 @@ const formData = ref({
   parroquia: 'Concepción',
   comuna: '',
   direccionLugar: '',
-  responsable: authStore.currentUser?.nombre || 'Lcda. María Mendoza',
+  responsable: '',
   descripcion: '',
   totalBeneficiarios: 10,
   estado: 'PENDIENTE',
   observacionesCampo: ''
+});
+
+const municipioValido = computed(() => {
+  return territorioStore.municipios.some(
+    (m) => m.nombre.toLowerCase() === (formData.value.municipio || '').trim().toLowerCase()
+  );
 });
 
 const parroquiasDisponibles = computed(() => {
@@ -483,9 +498,21 @@ const comunasDisponibles = computed(() => {
   return territorioStore.getComunasByParroquia(formData.value.municipio, formData.value.parroquia);
 });
 
+const onMunicipioInput = () => {
+  const match = territorioStore.municipios.find(
+    (m) => m.nombre.toLowerCase() === (formData.value.municipio || '').trim().toLowerCase()
+  );
+  if (!match) {
+    formData.value.parroquia = '';
+    formData.value.comuna = '';
+  }
+};
+
 const onMunicipioChange = () => {
   const parrs = parroquiasDisponibles.value;
-  formData.value.parroquia = parrs.length > 0 ? parrs[0].nombre : '';
+  if (!parrs.some((p) => p.nombre.toLowerCase() === (formData.value.parroquia || '').trim().toLowerCase())) {
+    formData.value.parroquia = parrs.length > 0 ? parrs[0].nombre : '';
+  }
   formData.value.comuna = '';
 };
 

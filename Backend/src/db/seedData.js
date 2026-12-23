@@ -315,130 +315,17 @@ export const MUNICIPIOS_LARA_SEED = [
     nombre: 'Iribarren (Barquisimeto)',
     capital: 'Barquisimeto',
     parroquias: [
-      {
-        id: 'parr-concepcion',
-        nombre: 'Concepción',
-        comunas: ['Comuna Centro Histórico', 'Comuna Obelisco Heroico', 'Comuna Bolívar Viva']
-      },
-      {
-        id: 'parr-ana-soto',
-        nombre: 'Guerrera Ana Soto',
-        comunas: ['Comuna Guerrera del Oeste', 'Comuna Batalla de los Horcones', 'Comuna Florecer Socialista']
-      },
-      {
-        id: 'parr-union',
-        nombre: 'Unión',
-        comunas: ['Comuna Unión Fuerte', 'Comuna Tamaca Norte', 'Comuna La Ruezga Combativa', 'Comuna Unión Patriótica']
-      },
-      {
-        id: 'parr-santa-rosa',
-        nombre: 'Santa Rosa',
-        comunas: ['Comuna Río Turbio', 'Comuna El Cercado Esperanza', 'Comuna Santa Rosa Vence']
-      },
-      {
-        id: 'parr-catedral',
-        nombre: 'Catedral',
-        comunas: ['Comuna Trinitarias', 'Comuna Libertador']
-      }
-    ]
-  },
-  {
-    id: 'mun-palavecino',
-    nombre: 'Palavecino (Cabudare)',
-    capital: 'Cabudare',
-    parroquias: [
-      {
-        id: 'parr-cabudare',
-        nombre: 'Cabudare',
-        comunas: ['Comuna Río Cenizo', 'Comuna Cabudare Centro']
-      },
-      {
-        id: 'parr-jose-g-bastidas',
-        nombre: 'José Gregorio Bastidas',
-        comunas: ['Comuna El Recreo', 'Comuna La Piedad Fértil']
-      },
-      {
-        id: 'parr-agua-viva',
-        nombre: 'Agua Viva',
-        comunas: ['Comuna Tarabana', 'Comuna Manzano Verde']
-      }
-    ]
-  },
-  {
-    id: 'mun-torres',
-    nombre: 'Torres (Carora)',
-    capital: 'Carora',
-    parroquias: [
-      {
-        id: 'parr-trinidad-samuel',
-        nombre: 'Trinidad Samuel',
-        comunas: ['Comuna Carora Heroica', 'Comuna Pedro León Torres', 'Comuna Carora Libre']
-      },
-      {
-        id: 'parr-reyes-vargas',
-        nombre: 'Reyes Vargas',
-        comunas: ['Comuna Atarigua Productiva']
-      }
-    ]
-  },
-  {
-    id: 'mun-moran',
-    nombre: 'Morán (El Tocuyo)',
-    capital: 'El Tocuyo',
-    parroquias: [
-      {
-        id: 'parr-bolivar-moran',
-        nombre: 'Bolívar (El Tocuyo)',
-        comunas: ['Comuna Ciudad Madre', 'Comuna Los Humocaros']
-      }
-    ]
-  },
-  {
-    id: 'mun-jimenez',
-    nombre: 'Jiménez (Quíbor)',
-    capital: 'Quíbor',
-    parroquias: [
-      {
-        id: 'parr-juan-b-rodriguez',
-        nombre: 'Juan Bautista Rodríguez',
-        comunas: ['Comuna Tierra Viva Quíbor', 'Comuna Artesanal Tintorero', 'Comuna Tintorero Florece']
-      }
-    ]
-  },
-  {
-    id: 'mun-crespo',
-    nombre: 'Crespo (Duaca)',
-    capital: 'Duaca',
-    parroquias: [
-      {
-        id: 'parr-freitez',
-        nombre: 'Freitez',
-        comunas: ['Comuna Duaca Revolucionaria', 'Comuna Valle de Duaca']
-      }
-    ]
-  },
-  {
-    id: 'mun-urdaneta',
-    nombre: 'Urdaneta (Siquisique)',
-    capital: 'Siquisique',
-    parroquias: [
-      {
-        id: 'parr-siquisique',
-        nombre: 'Siquisique',
-        comunas: ['Comuna Siquisique Productiva']
-      }
-    ]
-  },
-  {
-    id: 'mun-simon-planas',
-    nombre: 'Simón Planas (Sarare)',
-    capital: 'Sarare',
-    parroquias: [
-      {
-        id: 'parr-sarare',
-        nombre: 'Sarare',
-        comunas: ['Comuna El Maizal']
-      }
+      { id: 'parr-buena-vista', nombre: 'Buena Vista', comunas: [] },
+      { id: 'parr-catedral', nombre: 'Catedral', comunas: ['Comuna Trinitarias', 'Comuna Libertador'] },
+      { id: 'parr-concepcion', nombre: 'Concepción', comunas: ['Comuna Centro Histórico', 'Comuna Obelisco Heroico', 'Comuna Bolívar Viva'] },
+      { id: 'parr-aguedo-felipe-alvarado', nombre: 'Aguedo Felipe Alvarado', comunas: [] },
+      { id: 'parr-juan-de-villegas', nombre: 'Juan de Villegas', comunas: [] },
+      { id: 'parr-juarez', nombre: 'Juárez', comunas: [] },
+      { id: 'parr-el-cuji', nombre: 'El Cují', comunas: [] },
+      { id: 'parr-santa-rosa', nombre: 'Santa Rosa', comunas: ['Comuna Río Turbio', 'Comuna El Cercado Esperanza', 'Comuna Santa Rosa Vence'] },
+      { id: 'parr-tamaca', nombre: 'Tamaca', comunas: [] },
+      { id: 'parr-union', nombre: 'Unión', comunas: ['Comuna Unión Fuerte', 'Comuna Tamaca Norte', 'Comuna La Ruezga Combativa', 'Comuna Unión Patriótica'] },
+      { id: 'parr-ana-soto', nombre: 'Guerrera Ana Soto', comunas: ['Comuna Guerrera del Oeste', 'Comuna Batalla de los Horcones', 'Comuna Florecer Socialista'] }
     ]
   },
   {
@@ -446,11 +333,102 @@ export const MUNICIPIOS_LARA_SEED = [
     nombre: 'Andrés Eloy Blanco (Sanare)',
     capital: 'Sanare',
     parroquias: [
-      {
-        id: 'parr-pio-tamayo',
-        nombre: 'Pío Tamayo',
-        comunas: ['Comuna Cafetalera de Sanare']
-      }
+      { id: 'parr-quebrada-honda-guache', nombre: 'Quebrada Honda de Guache', comunas: [] },
+      { id: 'parr-pio-tamayo', nombre: 'Pío Tamayo', comunas: ['Comuna Cafetalera de Sanare'] },
+      { id: 'parr-yacambu', nombre: 'Yacambú', comunas: [] }
+    ]
+  },
+  {
+    id: 'mun-crespo',
+    nombre: 'Crespo (Duaca)',
+    capital: 'Duaca',
+    parroquias: [
+      { id: 'parr-freitez', nombre: 'Freitez', comunas: ['Comuna Duaca Revolucionaria', 'Comuna Valle de Duaca'] },
+      { id: 'parr-jose-maria-blanco', nombre: 'José María Blanco', comunas: [] }
+    ]
+  },
+  {
+    id: 'mun-jimenez',
+    nombre: 'Jiménez (Quíbor)',
+    capital: 'Quíbor',
+    parroquias: [
+      { id: 'parr-juan-b-rodriguez', nombre: 'Juan Bautista Rodríguez', comunas: ['Comuna Tierra Viva Quíbor', 'Comuna Artesanal Tintorero', 'Comuna Tintorero Florece'] },
+      { id: 'parr-san-miguel-jimenez', nombre: 'San Miguel', comunas: [] },
+      { id: 'parr-jose-bernardo-durante', nombre: 'José Bernardo Durante', comunas: [] },
+      { id: 'parr-coronel-mariano-peraza', nombre: 'Coronel Mariano Peraza', comunas: [] },
+      { id: 'parr-diego-de-lozada', nombre: 'Diego de Lozada', comunas: [] },
+      { id: 'parr-paraiso-san-jose', nombre: 'Paraíso de San José', comunas: [] },
+      { id: 'parr-tintorero', nombre: 'Tintorero', comunas: [] },
+      { id: 'parr-cuara', nombre: 'Cuara', comunas: [] }
+    ]
+  },
+  {
+    id: 'mun-moran',
+    nombre: 'Morán (El Tocuyo)',
+    capital: 'El Tocuyo',
+    parroquias: [
+      { id: 'parr-guarico', nombre: 'Guárico', comunas: [] },
+      { id: 'parr-bolivar-moran', nombre: 'Bolívar (El Tocuyo)', comunas: ['Comuna Ciudad Madre', 'Comuna Los Humocaros'] },
+      { id: 'parr-humocaro-alto', nombre: 'Humocaro Alto', comunas: [] },
+      { id: 'parr-humocaro-bajo', nombre: 'Humocaro Bajo', comunas: [] },
+      { id: 'parr-moran-hilario-luna', nombre: 'Morán Hilario Luna y Luna', comunas: [] },
+      { id: 'parr-la-candelaria', nombre: 'La Candelaria', comunas: [] },
+      { id: 'parr-anzoategui', nombre: 'Anzoátegui', comunas: [] }
+    ]
+  },
+  {
+    id: 'mun-palavecino',
+    nombre: 'Palavecino (Cabudare)',
+    capital: 'Cabudare',
+    parroquias: [
+      { id: 'parr-agua-viva', nombre: 'Agua Viva', comunas: ['Comuna Tarabana', 'Comuna Manzano Verde'] },
+      { id: 'parr-cabudare', nombre: 'Cabudare', comunas: ['Comuna Río Cenizo', 'Comuna Cabudare Centro'] },
+      { id: 'parr-jose-g-bastidas', nombre: 'José Gregorio Bastidas', comunas: ['Comuna El Recreo', 'Comuna La Piedad Fértil'] }
+    ]
+  },
+  {
+    id: 'mun-simon-planas',
+    nombre: 'Simón Planas (Sarare)',
+    capital: 'Sarare',
+    parroquias: [
+      { id: 'parr-gustavo-vegas-leon', nombre: 'Gustavo Vegas León', comunas: [] },
+      { id: 'parr-sarare', nombre: 'Sarare', comunas: ['Comuna El Maizal'] },
+      { id: 'parr-buria', nombre: 'Buría', comunas: [] }
+    ]
+  },
+  {
+    id: 'mun-torres',
+    nombre: 'Torres (Carora)',
+    capital: 'Carora',
+    parroquias: [
+      { id: 'parr-trinidad-samuel', nombre: 'Trinidad Samuel', comunas: ['Comuna Carora Heroica', 'Comuna Pedro León Torres', 'Comuna Carora Libre'] },
+      { id: 'parr-cecilio-zubillaga', nombre: 'Cecilio Zubillaga', comunas: [] },
+      { id: 'parr-chiquinquira', nombre: 'Chiquinquirá', comunas: [] },
+      { id: 'parr-espinoza-monteros', nombre: 'Espinoza de los Monteros', comunas: [] },
+      { id: 'parr-las-mercedes', nombre: 'Las Mercedes', comunas: [] },
+      { id: 'parr-manuel-morillo', nombre: 'Manuel Morillo', comunas: [] },
+      { id: 'parr-montana-verde', nombre: 'Montaña Verde', comunas: [] },
+      { id: 'parr-montes-de-oca', nombre: 'Montes de Oca', comunas: [] },
+      { id: 'parr-torres', nombre: 'Torres', comunas: [] },
+      { id: 'parr-reyes-vargas', nombre: 'Reyes Vargas', comunas: ['Comuna Atarigua Productiva'] },
+      { id: 'parr-altagracia', nombre: 'Altagracia', comunas: [] },
+      { id: 'parr-camacaro', nombre: 'Camacaro', comunas: [] },
+      { id: 'parr-castaneda', nombre: 'Castañeda', comunas: [] },
+      { id: 'parr-heriberto-arroyo', nombre: 'Heriberto Arroyo', comunas: [] },
+      { id: 'parr-el-blanco', nombre: 'El Blanco', comunas: [] },
+      { id: 'parr-lara', nombre: 'Lara', comunas: [] },
+      { id: 'parr-antonio-diaz', nombre: 'Antonio Díaz', comunas: [] }
+    ]
+  },
+  {
+    id: 'mun-urdaneta',
+    nombre: 'Urdaneta (Siquisique)',
+    capital: 'Siquisique',
+    parroquias: [
+      { id: 'parr-xaguas', nombre: 'Xaguas (Baragua)', comunas: [] },
+      { id: 'parr-siquisique', nombre: 'Siquisique (Siquisique)', comunas: ['Comuna Siquisique Productiva'] },
+      { id: 'parr-san-miguel-urdaneta', nombre: 'San Miguel (Aguada Grande)', comunas: [] },
+      { id: 'parr-moroturo', nombre: 'Moroturo (Santa Inés)', comunas: [] }
     ]
   }
 ];
